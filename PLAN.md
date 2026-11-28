@@ -88,3 +88,10 @@ Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa e�
 - js/destek.js: Kitaba destek (beceri → araştırmaya dayalı etkinlik, yaş bandı k/o/b). Haftalık plan kartı, günlük plan satırı, Dersi Başlat kitap aşaması ("Tahtada göster" → öğrenci ekranı). Yöntemler ve kaynaklar: YONTEMLER.md.
 - Test: araclar/test-destek.js (34), test-ders 33, test 157, denetle 58 ünite.
 - Bekleyen: "Indivech … Z kitapları" — kullanıcıdan doğru ad/site istenecek (aramada bulunamadı).
+
+## Seviye Testi — CEFR yerleştirme (29 Kasım 2026)
+- Ortağın raporu 3.2. Menü "Seviye Testi" (#seviye). js/seviye.js: 3 test (7-10 yaş Pre-A1–A2, 27 soru + konuşma; 11-14 A1–B1, 29 soru + konuşma + yazma; 15+ A1–B2, 32 soru + konuşma + yazma).
+- Otomatik: kelime, dil bilgisi, okuma, dinleme (cihaz sesi). Seviye = alt seviyelerin hepsinde ≥%60 olan en yüksek. Konuşma/yazma 4 ölçüt × 0-3 rubrik (0 = aralığın bir altı, 3 = üst sınır). Genel = ortalama (aşağı), öncelik = en düşük beceri (eşitlikte konuşma önce).
+- Rapor: genel + beceri çubukları, önceki testle karşılaştırma, 12 haftalık program önerisi, can-do (CEFR'den sadeleştirilmiş), yazdır/PDF. Kayıt: localStorage ing.seviye (öğrenci adıyla gruplanır).
+- Sorular özgün (Claude) → "deneme sürümü" etiketi; Nejla Hoca kontrol edecek (soruların doğallığı, seviye etiketleri, rubrik tanımları).
+- Test: araclar/test-seviye.js (15).
