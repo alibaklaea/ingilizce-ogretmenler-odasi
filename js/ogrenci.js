@@ -23,6 +23,19 @@
     f.onsubmit = e => { e.preventDefault(); P = { kod: f.kod.value.trim().toUpperCase(), ad: f.ad.value.trim(), s: +f.s.value }; O.yaz('profil', P); ana(); };
   };
 
+  /* ---------- ödevler: öğretmenin linkiyle (?o=) ya da sunucudan gelir ---------- */
+  const GAD = { kart: ['🃏', 'Kelime kartları'], u0: ['🎯', 'Ünite oyunu 1'], u1: ['🎯', 'Ünite oyunu 2'], cumle: ['🧩', 'Cümle kur'], sohbet: ['💬', 'Sohbet'], konusma: ['🎙️', 'Konuşma provası'], dakika: ['⏱️', '1 Dakika Kelime'], av: ['🔎', 'Kelime avı'] };
+  const odevler = () => O.oku('odevler', []);
+  const odevAl = (o) => { if (!o || !o.i) return; const l = odevler(); if (!l.some(x => x.i === o.i)) { l.push(o); O.yaz('odevler', l); } };
+  (function linktenOdev() { try { const q = new URLSearchParams(location.search).get('o'); if (!q) return;
+    const o = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((q.length + 3) % 4))))); odevAl(o); } catch (e) { } })();
+  const gorevTipi = (o, g) => /^u\d$/.test(g) ? (((UOYUN[o.s] || [])[o.u] || [])[+g[1]] || {}).t : g;
+  const odevYapildi = (o, g) => benim().some(r => r.odev === o.i && r.t === gorevTipi(o, g));
+  const odevBolum = () => { const l = odevler().filter(o => o.k === P.kod).sort((a, b) => (a.son > b.son ? 1 : -1)); if (!l.length) return '';
+    return `<h3>📌 Ödevlerim</h3>${l.map(o => { const d = o.g.filter(g => odevYapildi(o, g)).length, bitti = d === o.g.length, gec = !bitti && new Date(o.son + 'T23:59') < new Date();
+      return `<div class="odev-kutu ${bitti ? 'bitti' : gec ? 'gecikti' : ''}"><div class="ok-bas"><b>${esc(O.unite(o.s, o.u).ad)}</b><span>${bitti ? '🌟 Tamamlandı' : `Son gün: ${new Date(o.son).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`}</span></div>
+        ${o.n ? `<p class="soluk">${esc(o.n)}</p>` : ''}<div class="gorevler">${o.g.map(g => { const ok = odevYapildi(o, g), a = GAD[g] || ['•', g];
+          return `<button class="gorev ${ok ? 'tamam' : ''}" data-odev="${o.i}" data-g="${g}"><span>${a[0]}</span><b>${a[1]}</b><em>${ok ? '✓' : '›'}</em></button>`; }).join('')}</div></div>`; }).join('')}`; };
   const uoBolum = (u, bh) => { const l = (UOYUN[P.s] || [])[u] || []; if (!l.length) return '';
     return `<h3>🎯 Bu ünitenin oyunları</h3><div class="gorevler">${l.map((c, j) => { const ok = (bh || []).some(r => r.t === c.t);
       return `<button class="gorev ${ok ? 'tamam' : ''}" data-oyun="u${j}"><span>${c.ikon}</span><b>${c.ad}<small style="display:block;font-weight:400;color:#5b6478">${OYUN.UTUR[c.t].ad}</small></b><em>${ok ? '✓' : '›'}</em></button>`; }).join('')}</div>`; };
@@ -33,7 +46,7 @@
     const tekrarlar = Array.from({ length: u + 1 }, (_, i) => O.unite(P.s, i).kelimeler).flat().filter(k => O.leitner()[k.en] && O.tekrarZamani(k.en));
     const rekor = t => Math.max(0, ...benim().filter(r => r.t === t).map(r => r.p));
     $('#ogr-puan').textContent = `⭐ ${benim().reduce((a, r) => a + (r.p || 0), 0)}`;
-    kok().innerHTML = `<section class="ogr-hero"><span class="ark">${ark.simge}</span><div><small>${haftaNo()}. hafta · ${P.s}. sınıf</small><h2>${esc(un.ad)}</h2>
+    kok().innerHTML = odevBolum() + `<section class="ogr-hero"><span class="ark">${ark.simge}</span><div><small>${haftaNo()}. hafta · ${P.s}. sınıf</small><h2>${esc(un.ad)}</h2>
         <div class="ilerleme"><i style="width:${tamam / GOREV.length * 100}%"></i></div><small>${tamam}/${GOREV.length} görev tamam</small></div></section>
       <h3>Bu haftanın görevleri</h3><div class="gorevler">${GOREV.map(([t, i, a]) => `<button class="gorev ${yapildi(t) ? 'tamam' : ''}" data-oyun="${t}"><span>${i}</span><b>${a}</b><em>${yapildi(t) ? '✓' : '›'}</em></button>`).join('')}</div>
       ${uoBolum(u, bh)}
@@ -47,6 +60,7 @@
       <div class="ogr-alt"><button class="btn" data-rapor>📤 Raporu öğretmene gönder</button><button class="btn" data-cikis>Çıkış</button></div>`;
     aktifU = u;
     $$('[data-oyun]').forEach(b => b.onclick = () => oyna(b.dataset.oyun, aktifU, b.dataset.kapsam));
+    $$('[data-odev]').forEach(b => b.onclick = () => { const o = odevler().find(x => x.i === b.dataset.odev); if (o) oyna(b.dataset.g, o.u, null, null, o.i); });
     $$('[data-u]').forEach(b => b.onclick = () => uniteSayfa(+b.dataset.u));
     const tk = $('[data-tekrar]'); if (tk) tk.onclick = () => oyna('kart', u, null, tekrarlar);
     $('[data-rapor]').onclick = rapor; $('[data-cikis]').onclick = () => { if (window.confirm('Çıkış yapılsın mı? Sonuçların bu cihazda kalır.')) { O.yaz('profil', null); P = null; giris(); } };
@@ -62,7 +76,7 @@
     $$('[data-oyun]').forEach(b => b.onclick = () => oyna(b.dataset.oyun, u));
   };
 
-  const oyna = (id, u, kapsam, ozelKelimeler) => {
+  const oyna = (id, u, kapsam, ozelKelimeler, odevId) => {
     const un = O.unite(P.s, u), havuz = O.sinif(P.s).uniteler.flatMap((_, i) => O.unite(P.s, i).kelimeler);
     const uo = /^u\d$/.test(id) ? ((UOYUN[P.s] || [])[u] || [])[+id.slice(1)] : null, motor = uo ? uo.t : id;
     $('#geri').hidden = false; $('#ogr-baslik').textContent = uo ? uo.ad : (OYUN.LISTE.find(o => o.id === id) || {}).ad || '';
@@ -70,7 +84,7 @@
     OYUN.dur();
     OYUN[motor]($('#oa'), { uo, karakter: null, u: un, kelimeler: ozelKelimeler || un.kelimeler, havuz, mod: 'tel', oyuncular: id === 'halat' ? ['Player 1', 'Player 2'] : null,
       dakikaHavuz: kapsam === 'yil' ? Array.from({ length: buUnite() + 1 }, (_, i) => O.unite(P.s, i).kelimeler).flat() : un.kelimeler,
-      kayit: r => { if (id === 'halat') return ''; O.sonucEkle({ o: P.ad, k: P.kod, s: P.s, u, h: haftaNo(), t: ozelKelimeler ? 'tekrar' : uo ? uo.t : id, p: r.p, m: r.m, sn: r.sn });
+      kayit: r => { if (id === 'halat') return ''; O.sonucEkle({ o: P.ad, k: P.kod, s: P.s, u, h: haftaNo(), t: ozelKelimeler ? 'tekrar' : uo ? uo.t : id, p: r.p, m: r.m, sn: r.sn, odev: odevId });
         return O.sunucu() ? '✅ Öğretmenine gönderildi' : '✅ Kaydedildi'; } });
   };
 
@@ -84,5 +98,6 @@
     const p = $('[data-paylas]'); if (p) p.onclick = () => navigator.share({ title: 'İngilizce raporum', text: `${P.ad} (${P.kod}) raporu:\n${kod}` }).catch(() => { });
   };
 
-  document.addEventListener('DOMContentLoaded', () => { $('#geri').onclick = () => { OYUN.dur(); ana(); }; P && P.kod ? ana() : giris(); });
+  document.addEventListener('DOMContentLoaded', () => { $('#geri').onclick = () => { OYUN.dur(); ana(); }; P && P.kod ? ana() : giris();
+    if (P && P.kod) O.sunucuGetir({ islem: 'odevler', sinif: P.kod }).then(j => { (j.odevler || []).forEach(odevAl); if (j.odevler && j.odevler.length && !$('#oa')) ana(); }).catch(() => { }); });
 })();

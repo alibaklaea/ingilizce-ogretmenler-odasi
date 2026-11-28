@@ -65,3 +65,12 @@ Açmak: `index.html` (öğretmen/tahta) ve `ogrenci.html` (öğrenci) — çift 
 ## Yayın ve tanıtım
 - Site: https://alibaklaea.github.io/ingilizce-ogretmenler-odasi/ (repo alibaklaea/ingilizce-ogretmenler-odasi; güncelleme = commit + push).
 - Tanıtım videosu: 04_Videolar/kure-ajan-animasyon → `node out/ingilizce-kayit.js` (gerçek kullanım kaydı) + `python out/ingilizce-ses.py` + Remotion `IngilizceTanitim`.
+
+## Ortaklık geliştirmesi · 1. adım (28 Kasım 2026)
+Kaynak: ortak öğretmenin raporu (Downloads/Ingilizce_Ogretmenleri_Odasi_Gelistirme_Raporu.docx). Yeni dosyalar: js/ders.js, css/ders.css, araclar/test-ders.js (24 kontrol).
+- **Derslerim** (#derslerim): haftalık ders programı (gün × ders × şube), Bugün / Yarın kartları, şube ayarı (kitap, sayfa, mevcut, Zoom, Teams, sıradaki ders), yazdırma paketi (kopya sayısı, renkli/SB).
+- **Dersi Başlat** (#ders/KOD): 7 aşama (tekrar, yeni kelimeler, kitap sayfası, konuşma|dinleme, oyun, değerlendirme, ödev); süre/atla/alternatif; öğretmen paneli (sınıf dili, beklenen cevaplar, cevap anahtarı, dinleme metni); **öğrenci ekranı** (#sahne) ikinci pencere, BroadcastChannel ile eşlenir (reveal.js speaker view düzeni). Ders sonu: tamamlandı/yarım/tekrar → şube ilerlemesi; her aşamanın gerçek süresi kaydedilir.
+- **Dinleme**: iki sesli TTS diyalog, hız 0.7/0.85/1, satır satır tekrar, dinleme öncesi soruları, cevap anahtarı (metin yalnız öğretmende).
+- **Online Ders** (#online): Zoom/Teams linkleri + 8 ekran paylaşımı etkinliği (Gizemli Resim, Sohbet Yarışı, Show Me, Tepkiyle Oyla, Dinle-İşaretle, Farklı Olanı Bul, Grup Odası kartları, oyun linki).
+- **Ödevler** (#odevler): ödev oluştur → ogrenci.html?k=KOD&o=… linki (WhatsApp), öğrenci uygulamasında Ödevlerim, sonuç ödeve bağlanır (r.odev), öğretmen takibi; Apps Script odev-kaydet/odevler.
+Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa eşlemesi (ortak öğretmenden), gerçek video seçimi, özel ders modülü, sınav merkezi.

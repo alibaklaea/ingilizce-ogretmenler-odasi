@@ -347,7 +347,7 @@
         <label>Öğrenciler (her satıra bir ad)<textarea name="ogr" rows="8" placeholder="Ali Y.&#10;Ayşe K.&#10;…"></textarea></label>
         <p class="soluk">🔒 Adlar yalnız bu cihazda (ve sunucu kurduysanız sizin Google Drive'ınızda) tutulur.</p><button class="btn ana">Sınıfı oluştur</button></form>
       <div>${cs.map((c, j) => `<div class="kart-kutu sinif-k"><div><h2>${esc(c.ad)}</h2><p class="kod">${c.kod}</p><p class="soluk">${c.ogrenciler.length} öğrenci · öğrenci linki: <code>ogrenci.html?k=${c.kod}</code></p></div>
-        <div class="dugmeler"><button class="btn" data-aktifyap="${c.kod}">${O.ayar('aktifSinif') === c.kod ? '✅ Aktif (tahta)' : 'Tahtada aktif yap'}</button><button class="btn" data-duzenle="${j}">✏️ Öğrenciler</button><button class="btn kirmizi" data-sinifsil="${j}">Sil</button></div></div>`).join('') || '<div class="kart-kutu">Henüz sınıf yok.</div>'}</div></div>`;
+        <div class="dugmeler"><button class="btn" data-aktifyap="${c.kod}">${O.ayar('aktifSinif') === c.kod ? '✅ Aktif (tahta)' : 'Tahtada aktif yap'}</button><a class="btn" href="#ders/${c.kod}">▶ Dersi başlat</a><a class="btn" href="#odevler/yeni/${c.kod}">📌 Ödev</a><button class="btn" data-duzenle="${j}">✏️ Öğrenciler</button><button class="btn kirmizi" data-sinifsil="${j}">Sil</button></div></div>`).join('') || '<div class="kart-kutu">Henüz sınıf yok.</div>'}</div></div>`;
   };
 
   SAYFA.kaynaklar = () => { const u = haftaUnite(HS()) ?? 0;
@@ -367,18 +367,21 @@
       <div class="kart-kutu"><h2>Yedek</h2><button class="btn" data-yedek>⬇ Tüm verileri indir</button> <label class="btn">⬆ Yedeği yükle<input type="file" accept=".json" data-yukle hidden></label></div>`;
 
   /* ---------- yönlendirme ---------- */
-  const MENU = [['haftalar', 'Haftalar'], ['bugun', 'Bu Hafta'], ['hafta', 'Haftalık Plan'], ['gunluk', 'Günlük Plan'], ['yillik', 'Yıllık Tablo'], ['uniteler', 'Üniteler'], ['tahta', 'Tahta Oyunları'], ['sinav', 'Sınav Hazırlık'], ['raporlar', 'Raporlar'], ['siniflar', 'Sınıflarım'], ['kaynaklar', 'Kaynaklar'], ['analiz', 'Analiz'], ['ayarlar', '⚙']];
+  const MENU = [['derslerim', 'Derslerim'], ['haftalar', 'Haftalar'], ['bugun', 'Bu Hafta'], ['gunluk', 'Günlük Plan'], ['tahta', 'Tahta Oyunları'], ['odevler', 'Ödevler'], ['online', 'Online Ders'], ['sinav', 'Sınav Hazırlık'], ['raporlar', 'Raporlar'], ['siniflar', 'Sınıflarım']];
+  const DIGER = [['hafta', 'Haftalık Plan'], ['yillik', 'Yıllık Tablo'], ['uniteler', 'Üniteler'], ['kaynaklar', 'Kaynaklar'], ['analiz', 'Analiz'], ['ayarlar', 'Ayarlar']];
+  const EK = {};
   function ciz() {
     OYUN.dur();
     const [ad, ...arg] = (location.hash.slice(1) || 'haftalar').split('/');
     const f = SAYFA[ad] || SAYFA.haftalar;
     $('#sinif-sec').innerHTML = O.SINIFLAR.map(s => `<button data-s="${s}" aria-selected="${s === S}">${s}</button>`).join('');
-    $('#menu').innerHTML = MENU.map(([k, a]) => `<a href="#${k}" class="${k === ad ? 'aktif' : ''}">${a}</a>`).join('');
-    document.body.classList.toggle('oyun-modu', ad === 'oyna');
-    sayfa().innerHTML = f(...arg); haftaBar(ad); bagla(ad); window.scrollTo(0, 0);
+    $('#menu').innerHTML = MENU.map(([k, a]) => `<a href="#${k}" class="${k === ad ? 'aktif' : ''}">${a}</a>`).join('') + `<details class="menu-diger"><summary class="${DIGER.some(x => x[0] === ad) ? 'aktif' : ''}">Daha fazla ▾</summary><div>${DIGER.map(([k, a]) => `<a href="#${k}">${a}</a>`).join('')}</div></details>`;
+    document.body.classList.toggle('oyun-modu', ad === 'oyna' || ad === 'ders');
+    document.body.classList.toggle('sahne-modu', ad === 'sahne');
+    sayfa().innerHTML = f(...arg); haftaBar(ad); bagla(ad); if (EK[ad]) EK[ad](...arg); window.scrollTo(0, 0);
   }
   function haftaBar(ad) {
-    const el = $('#hafta-bar'); if (!el) return; el.style.top = $('.ust').offsetHeight + 'px'; const gizli = ['oyna', 'analiz', 'ayarlar', 'siniflar', 'raporlar'].includes(ad); el.hidden = gizli; if (gizli) return;
+    const el = $('#hafta-bar'); if (!el) return; el.style.top = $('.ust').offsetHeight + 'px'; const gizli = ['oyna', 'analiz', 'ayarlar', 'siniflar', 'raporlar', 'derslerim', 'ders', 'sahne', 'odevler'].includes(ad); el.hidden = gizli; if (gizli) return;
     const hs = O.haftalar(S), hi = HS(), bu = O.buHafta(S), w = hs[hi];
     el.innerHTML = `<button class="btn" data-hb="-1" ${hi === 0 ? 'disabled' : ''}>◀</button>
       <select data-hbsec>${hs.map((x, i) => `<option value="${i}" ${i === hi ? 'selected' : ''}>${x.no}. hafta · ${esc(x.tarih)} · ${x.u == null ? esc(OZEL(x.tema)) : esc(temaAdi(S, x.u))}${i === bu ? '  (bu hafta)' : ''}</option>`).join('')}</select>
@@ -432,5 +435,5 @@
   document.addEventListener('DOMContentLoaded', () => { document.body.dataset.sinif = S;
     $('#tahta-modu').onclick = () => { document.body.classList.toggle('tahta'); O.ayarYaz('tahta', document.body.classList.contains('tahta')); };
     if (O.ayar('tahta')) document.body.classList.add('tahta'); ciz(); });
-  window.UYGULAMA = { kagitHTML, sinavHTML, gunlukPlan, konusmaHTML };
+  window.UYGULAMA = { kagitHTML, sinavHTML, gunlukPlan, konusmaHTML, SAYFA, EK, ciz, S: () => S, HS, sinifSec };
 })();

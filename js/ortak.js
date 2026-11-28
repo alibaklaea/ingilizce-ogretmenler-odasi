@@ -93,11 +93,11 @@
     eksik: 'Ne eksik?', av: 'Kelime avı', sohbet: 'Sohbet', hiz: 'Hız düellosu', tekrar: 'Tekrar (aralıklı)', bingo: 'Bingo', cark: 'Çarkıfelek', konusma: 'Konuşma sınavı', yer: 'Ünite oyunu: Yerleştir', sira: 'Ünite oyunu: Sırala', bil: 'Ünite oyunu: Bilmece' };
 
   /* rapor kodu: internet/sunucu yokken öğrenci sonuçlarını WhatsApp vb. ile yollamak için */
-  O.raporKodu = (liste) => 'ING1:' + btoa(unescape(encodeURIComponent(JSON.stringify(liste.map(r => [r.o, r.k, r.s, r.u, r.h, r.t, r.p, r.m, r.sn, r.z])))));
+  O.raporKodu = (liste) => 'ING1:' + btoa(unescape(encodeURIComponent(JSON.stringify(liste.map(r => [r.o, r.k, r.s, r.u, r.h, r.t, r.p, r.m, r.sn, r.z, r.odev || ''])))));
   O.raporCoz = (kod) => {
     const m = String(kod).match(/ING1:([A-Za-z0-9+/=]+)/g) || [];
     return m.flatMap(x => JSON.parse(decodeURIComponent(escape(atob(x.slice(5)))))
-      .map(a => ({ o: a[0], k: a[1], s: a[2], u: a[3], h: a[4], t: a[5], p: a[6], m: a[7], sn: a[8], z: a[9] })));
+      .map(a => ({ o: a[0], k: a[1], s: a[2], u: a[3], h: a[4], t: a[5], p: a[6], m: a[7], sn: a[8], z: a[9], odev: a[10] || undefined })));
   };
   O.raporBirlestir = (yeni) => { const l = O.sonuclar(), anahtar = r => [r.o, r.k, r.t, r.z].join('|'), var_ = new Set(l.map(anahtar));
     const ek = yeni.filter(r => !var_.has(anahtar(r))); O.yaz('sonuclar', l.concat(ek)); return ek.length; };
