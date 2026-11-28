@@ -90,7 +90,7 @@
   };
   O.sonuclar = () => O.oku('sonuclar', []);
   O.TURLER = { kart: 'Kelime kartları', hafiza: 'Hafıza', halat: 'Halat çekme düellosu', dakika: '1 Dakika Kelime', harf: 'Harf Avı', cumle: 'Cümle kur',
-    eksik: 'Ne eksik?', av: 'Kelime avı', sohbet: 'Sohbet', hiz: 'Hız düellosu', tekrar: 'Tekrar (aralıklı)', bingo: 'Bingo', cark: 'Çarkıfelek', konusma: 'Konuşma sınavı', yer: 'Ünite oyunu: Yerleştir', sira: 'Ünite oyunu: Sırala', bil: 'Ünite oyunu: Bilmece' };
+    eksik: 'Ne eksik?', av: 'Kelime avı', sohbet: 'Sohbet', hiz: 'Hız düellosu', tekrar: 'Tekrar (aralıklı)', bingo: 'Bingo', cark: 'Çarkıfelek', konusma: 'Konuşma sınavı', ck: 'Çalışma kitabı', yer: 'Ünite oyunu: Yerleştir', sira: 'Ünite oyunu: Sırala', bil: 'Ünite oyunu: Bilmece' };
 
   /* rapor kodu: internet/sunucu yokken öğrenci sonuçlarını WhatsApp vb. ile yollamak için */
   O.raporKodu = (liste) => 'ING1:' + btoa(unescape(encodeURIComponent(JSON.stringify(liste.map(r => [r.o, r.k, r.s, r.u, r.h, r.t, r.p, r.m, r.sn, r.z, r.odev || ''])))));
@@ -117,6 +117,19 @@
   O.siniflar = () => O.oku('siniflar', []);
   O.kodUret = (s, sube) => s + (sube || 'A').toUpperCase() + '-' + String(Math.floor(1000 + Math.random() * 9000));
   O.koddanSinif = kod => { const m = String(kod).match(/^(\d)/); return m ? Number(m[1]) : null; };
+
+  /* ---------- MEB ders kitabı (js/kitap.js: yalnız sayfa/beceri yapısı) ---------- */
+  O.BEC = { DS: 'Dijital hikâye', L: 'Dinleme', S: 'Konuşma', V: 'Kelime', G: 'Dil bilgisi', Pr: 'Telaffuz', R: 'Okuma', W: 'Yazma', ST: 'Resimli hikâye', C: 'CLIL / kültür', P: 'Proje', RV: 'Tekrar', CY: 'Öz değerlendirme' };
+  O.kitapVar = s => !!(window.KITAP && KITAP[s]);
+  O.kitap = (s, hi, d) => { const K = window.KITAP && KITAP[s]; if (!K) return null; const x = K.dersler[hi + '-' + d]; if (!x) return null;
+    const t = K.temalar.find(y => y.no === x.tema), ck = t && t.ck;
+    return Object.assign({}, x, { b: x.bas - K.kayma, sn: x.son - K.kayma, dk: K.url.dk + '#page=' + x.bas, ok: K.url.ok + '#page=' + x.bas, etkUrl: K.etk, ad: K.ad,
+      ck: ck ? { b: ck[0], sn: ck[1], url: K.url.ck + '#page=' + ck[0] } : null }); };
+  O.kitapMetin = k => k ? `s. ${k.b}${k.sn > k.b ? '–' + k.sn : ''}` : '';
+  O.kitapBec = k => k ? k.bec.map(e => O.BEC[e] || e).join(', ') : '';
+  O.sayfadanDers = (s, basili) => { const K = window.KITAP && KITAP[s]; if (!K) return null; const p = +basili + K.kayma;
+    const e = Object.entries(K.dersler).filter(([, x]) => x.bas <= p && p <= x.son).map(([k]) => k.split('-').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0];
+    return e ? { hi: e[0], d: e[1] } : null; };
 
   /* aralıklı tekrar (Leitner, 5 kutu): kutu -> gün */
   O.KUTU_GUN = [0, 1, 2, 4, 8, 16];

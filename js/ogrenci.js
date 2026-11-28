@@ -24,7 +24,7 @@
   };
 
   /* ---------- ödevler: öğretmenin linkiyle (?o=) ya da sunucudan gelir ---------- */
-  const GAD = { kart: ['🃏', 'Kelime kartları'], u0: ['🎯', 'Ünite oyunu 1'], u1: ['🎯', 'Ünite oyunu 2'], cumle: ['🧩', 'Cümle kur'], sohbet: ['💬', 'Sohbet'], konusma: ['🎙️', 'Konuşma provası'], dakika: ['⏱️', '1 Dakika Kelime'], av: ['🔎', 'Kelime avı'] };
+  const GAD = { ck: ['📘', 'Çalışma kitabı'], kart: ['🃏', 'Kelime kartları'], u0: ['🎯', 'Ünite oyunu 1'], u1: ['🎯', 'Ünite oyunu 2'], cumle: ['🧩', 'Cümle kur'], sohbet: ['💬', 'Sohbet'], konusma: ['🎙️', 'Konuşma provası'], dakika: ['⏱️', '1 Dakika Kelime'], av: ['🔎', 'Kelime avı'] };
   const odevler = () => O.oku('odevler', []);
   const odevAl = (o) => { if (!o || !o.i) return; const l = odevler(); if (!l.some(x => x.i === o.i)) { l.push(o); O.yaz('odevler', l); } };
   (function linktenOdev() { try { const q = new URLSearchParams(location.search).get('o'); if (!q) return;
@@ -35,7 +35,7 @@
     return `<h3>📌 Ödevlerim</h3>${l.map(o => { const d = o.g.filter(g => odevYapildi(o, g)).length, bitti = d === o.g.length, gec = !bitti && new Date(o.son + 'T23:59') < new Date();
       return `<div class="odev-kutu ${bitti ? 'bitti' : gec ? 'gecikti' : ''}"><div class="ok-bas"><b>${esc(O.unite(o.s, o.u).ad)}</b><span>${bitti ? '🌟 Tamamlandı' : `Son gün: ${new Date(o.son).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`}</span></div>
         ${o.n ? `<p class="soluk">${esc(o.n)}</p>` : ''}<div class="gorevler">${o.g.map(g => { const ok = odevYapildi(o, g), a = GAD[g] || ['•', g];
-          return `<button class="gorev ${ok ? 'tamam' : ''}" data-odev="${o.i}" data-g="${g}"><span>${a[0]}</span><b>${a[1]}</b><em>${ok ? '✓' : '›'}</em></button>`; }).join('')}</div></div>`; }).join('')}`; };
+          return `<button class="gorev ${ok ? 'tamam' : ''}" data-odev="${o.i}" data-g="${g}"><span>${a[0]}</span><b>${a[1]}${g === 'ck' && o.ck ? ` <small>${esc(o.ck)}</small>` : ''}</b><em>${ok ? '✓' : g === 'ck' ? 'Yaptım' : '›'}</em></button>`; }).join('')}</div></div>`; }).join('')}`; };
   const uoBolum = (u, bh) => { const l = (UOYUN[P.s] || [])[u] || []; if (!l.length) return '';
     return `<h3>🎯 Bu ünitenin oyunları</h3><div class="gorevler">${l.map((c, j) => { const ok = (bh || []).some(r => r.t === c.t);
       return `<button class="gorev ${ok ? 'tamam' : ''}" data-oyun="u${j}"><span>${c.ikon}</span><b>${c.ad}<small style="display:block;font-weight:400;color:#5b6478">${OYUN.UTUR[c.t].ad}</small></b><em>${ok ? '✓' : '›'}</em></button>`; }).join('')}</div>`; };
@@ -60,7 +60,9 @@
       <div class="ogr-alt"><button class="btn" data-rapor>📤 Raporu öğretmene gönder</button><button class="btn" data-cikis>Çıkış</button></div>`;
     aktifU = u;
     $$('[data-oyun]').forEach(b => b.onclick = () => oyna(b.dataset.oyun, aktifU, b.dataset.kapsam));
-    $$('[data-odev]').forEach(b => b.onclick = () => { const o = odevler().find(x => x.i === b.dataset.odev); if (o) oyna(b.dataset.g, o.u, null, null, o.i); });
+    $$('[data-odev]').forEach(b => b.onclick = () => { const o = odevler().find(x => x.i === b.dataset.odev); if (!o) return;
+      if (b.dataset.g === 'ck') { if (!odevYapildi(o, 'ck')) O.sonucEkle({ o: P.ad, k: P.kod, s: P.s, u: o.u, h: haftaNo(), t: 'ck', p: 1, m: 1, odev: o.i }); return ana(); }
+      oyna(b.dataset.g, o.u, null, null, o.i); });
     $$('[data-u]').forEach(b => b.onclick = () => uniteSayfa(+b.dataset.u));
     const tk = $('[data-tekrar]'); if (tk) tk.onclick = () => oyna('kart', u, null, tekrarlar);
     $('[data-rapor]').onclick = rapor; $('[data-cikis]').onclick = () => { if (window.confirm('Çıkış yapılsın mı? Sonuçların bu cihazda kalır.')) { O.yaz('profil', null); P = null; giris(); } };

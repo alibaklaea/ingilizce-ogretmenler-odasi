@@ -74,3 +74,10 @@ Kaynak: ortak öğretmenin raporu (Downloads/Ingilizce_Ogretmenleri_Odasi_Gelist
 - **Online Ders** (#online): Zoom/Teams linkleri + 8 ekran paylaşımı etkinliği (Gizemli Resim, Sohbet Yarışı, Show Me, Tepkiyle Oyla, Dinle-İşaretle, Farklı Olanı Bul, Grup Odası kartları, oyun linki).
 - **Ödevler** (#odevler): ödev oluştur → ogrenci.html?k=KOD&o=… linki (WhatsApp), öğrenci uygulamasında Ödevlerim, sonuç ödeve bağlanır (r.odev), öğretmen takibi; Apps Script odev-kaydet/odevler.
 Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa eşlemesi (ortak öğretmenden), gerçek video seçimi, özel ders modülü, sınav merkezi.
+
+## MEB ders kitapları entegrasyonu (28 Kasım 2026)
+- Kaynak: TYMM ders kitapları listesi (tymm.meb.gov.tr/Kitap/GetDersKitaplariList) → 2026-27 resmî PDF'ler cdn.eba.gov.tr/temel-egitim/yayin/2026-2027/ktp/ingilizce{2,3,5,6}{dk,ck,ok}.pdf (6. sınıf dk/ck tymm assets). İndirilenler: kaynak/kitaplar/ (yaklaşık 1,3 GB, git dışı).
+- python araclar/kitap_uret.py → js/kitap.js: tema sayfa aralıkları, tekrar bölümleri, çalışma kitabı aralıkları, basılı sayfa kayması (5. sınıf 1), her dersin (hafta-ders) sayfa aralığı + beceri etiketleri + etkinlik numaraları. KİTAP METNİ KOPYALANMAZ (kitaptaki telif notu); bağlantılar resmî PDF'i #page=N ile açar; kılavuz = öğretmen notlu aynı sayfa.
+- Elle sabitlenen: 2. sınıf Tema 2 başlangıcı s.27 (metinde yok); 5. sınıf tekrar 16-27, 6. sınıf tekrar 12-26 (5. sınıf tekrarı); 6. sınıf tema açılışı = Get Ready sayfası - 1.
+- Uygulamada: haftalık plan kitap kartı, günlük plan satırı, yıllık tablo sütunu, Bu Hafta, Derslerim, Dersi Başlat kitap aşaması (dinleme/konuşma seçimi kitabın becerisine göre), şube "kitapta kaldığım sayfa" → o derse geçiş, ödevde Çalışma kitabı görevi.
+- 4, 7, 8. sınıf (2018 programı) kitapları okula göre yayınevi değişiyor (MEB, Bilim ve Kültür, Tutku…); resmî PDF adresi bulunamadı → sayfa elle girilir. Ortak öğretmenden yayınevi bilgisi istenecek.

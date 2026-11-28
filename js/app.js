@@ -144,13 +144,23 @@
   const kelimeIzgara = (ks) => `<div class="kelimeler">${ks.map(k => `<button class="kelime-k" data-soyle="${esc(k.en)}"><span class="emo">${k.e}</span><b>${esc(k.en)}</b><small>${esc(k.tr)}</small></button>`).join('')}</div>`;
   const uoyunlar = (s, u) => (UOYUN[s] && UOYUN[s][u] || []).map((c, j) => `<a class="uoyun-k" href="#oyna/u${j}/${u}"><span>${c.ikon}</span><div><b>${esc(c.ad)}</b><small>${OYUN.UTUR[c.t].ikon} ${OYUN.UTUR[c.t].ad} · ${OYUN.UTUR[c.t].aciklama}</small></div></a>`).join('');
   const uoyunKutu = (s, u) => `<div class="kart-kutu"><h2>🎯 Bu ünitenin oyunları ${rozet.claude}</h2><p class="soluk">Üniteye ve yaşa özel; öğrenci kendi karakterini (kız/erkek) seçer.</p><div class="uoyun-izgara">${uoyunlar(s, u)}</div></div>`;
+  const kitapKutu = (hi) => {
+    if (!O.kitapVar(S)) return `<div class="kart-kutu kitap-k"><h2>📖 Ders kitabı</h2><p class="soluk">${S}. sınıfta okullar farklı yayınevlerinin kitaplarını kullanıyor; sayfaları <a href="#derslerim">Derslerim → Şube ayarları</a>'ndan girin.</p></div>`;
+    const H = O.sinif(S).saat, l = Array.from({ length: H }, (_, d) => [d, O.kitap(S, hi, d)]).filter(x => x[1]); if (!l.length) return '';
+    const ck = l[0][1].ck;
+    return `<div class="kart-kutu kitap-k"><h2>📖 Ders kitabı ${rozet.meb}</h2><p class="soluk">${esc(l[0][1].ad)} · sayfalar MEB yıllık planındaki ders saatlerine göre dağıtıldı.</p>
+      <table class="plan"><tbody>${l.map(([d, k]) => `<tr><th>${d + 1}. ders</th><td><b>${O.kitapMetin(k)}</b><br><small>${esc(O.kitapBec(k))}${k.etk.length ? ' · etkinlik ' + k.etk.join(', ') : ''}</small></td>
+        <td><a class="mini-btn" target="_blank" rel="noopener" href="${k.dk}">📖 Kitapta aç</a><a class="mini-btn" target="_blank" rel="noopener" href="${k.ok}">👩‍🏫 Kılavuzda aç</a></td></tr>`).join('')}</tbody></table>
+      ${ck ? `<p>📘 Çalışma kitabı (bu tema): <b>s. ${ck.b}–${ck.sn}</b> <a class="mini-btn" target="_blank" rel="noopener" href="${ck.url}">Aç</a></p>` : ''}
+      <p class="soluk">Kitabın metni uygulamaya kopyalanmaz; bağlantılar MEB'in resmî PDF'ini ilgili sayfada açar.</p></div>`;
+  };
   const sohbetOnizle = (un) => `<div class="sohbet-on">${un.sohbet.map(t => `<p><span>${ARKADAS[un.s].simge}</span> ${esc(t[0])}<br><span>🙂</span> <b>${esc(t[1])}</b></p>`).join('')}</div>`;
 
   SAYFA.bugun = () => {
     const hi = HS(), h = O.haftalar(S)[hi], u = h.u, a = O.asama(S, hi), sn = O.sinif(S), buMu = hi === O.buHafta(S);
     const ust = `<div class="bugun-hero"><div><span class="etiket">${buMu ? '📍 BU HAFTA · ' : '🗓️ SEÇİLİ HAFTA · '}${S}. sınıf · ${sn.program} · haftada ${sn.saat} saat</span>
       <h1>${u == null ? esc(h.tema) : esc(temaAdi(S, u))}</h1><p>${gunAdi(hi)}${a ? ` · <b>${a.ikon} ${a.ad}</b> aşaması (${a.sira}/${a.toplam}. hafta)` : ''}</p>
-      ${h.gun ? `<p class="gun">📅 ${esc(h.gun).replace(/\n+/g, ' · ')}</p>` : ''}</div>
+      ${h.gun ? `<p class="gun">📅 ${esc(h.gun).replace(/\n+/g, ' · ')}</p>` : ''}${(() => { const ks = Array.from({ length: sn.saat }, (_, d) => O.kitap(S, hi, d)).filter(Boolean); return ks.length ? `<p class="gun">📖 Ders kitabı s. ${ks[0].b}–${ks[ks.length - 1].sn}</p>` : ''; })()}</div>
       <div class="hero-dugme"><a class="btn ana" href="#hafta/${hi}">Haftalık plan</a><a class="btn" href="#gunluk/${hi}/0">Günlük plan</a><a class="btn" href="#yillik">Yıllık plan</a></div></div>`;
     if (u == null) return ust + `<div class="kart-kutu"><h2>Bu hafta tema dersi yok</h2><p>${esc(h.tema)} — MEB planında bu hafta ${h.tema.includes('PLANNING') ? 'okul temelli planlama (tekrar, sosyal etkinlik, proje)' : 'oryantasyon / tekrar / sosyal etkinlik'} haftası.</p>
       <p>Öneri ${rozet.claude}: önceki temaların kelimeleriyle <a href="#oyna/dakika/${Math.max(0, (O.haftalar(S).slice(0, hi).reverse().find(x => x.u != null) || { u: 0 }).u)}">1 Dakika Kelime turnuvası</a> ve Halat Çekme ligi.</p></div>`;
@@ -185,9 +195,9 @@
 
   SAYFA.yillik = () => {
     const hs = O.haftalar(S), sn = O.sinif(S);
-    const tablo = `<table class="plan"><thead><tr><th>Ay</th><th>Hafta</th><th>Saat</th><th>Tema / Ünite</th><th>Aşama ${rozet.claude}</th><th>Belirli gün ve haftalar</th></tr></thead><tbody>
+    const tablo = `<table class="plan"><thead><tr><th>Ay</th><th>Hafta</th><th>Saat</th><th>Tema / Ünite</th><th>Aşama ${rozet.claude}</th>${O.kitapVar(S) ? '<th>Ders kitabı</th>' : ''}<th>Belirli gün ve haftalar</th></tr></thead><tbody>
       ${hs.map((h, i) => { const a = O.asama(S, i); return `<tr class="${h.u == null ? 'ozel' : ''} ${i === HS() ? 'simdi' : ''}"><td>${esc(h.ay)}</td><td><a href="#hafta/${i}">${h.no}. ${esc(h.tarih)}</a></td><td>${h.saat || ''}</td>
-        <td>${h.u == null ? esc(h.tema) : `<a href="#unite/${h.u}">${esc(temaAdi(S, h.u))}</a>`}</td><td>${a ? `${a.ikon} ${a.ad}` : ''}</td><td class="kucuk-y">${esc(h.gun).replace(/\n+/g, '<br>')}</td></tr>`; }).join('')}</tbody></table>`;
+        <td>${h.u == null ? esc(h.tema) : `<a href="#unite/${h.u}">${esc(temaAdi(S, h.u))}</a>`}</td><td>${a ? `${a.ikon} ${a.ad}` : ''}</td>${O.kitapVar(S) ? `<td class="kucuk-y">${(() => { const ks = Array.from({ length: O.sinif(S).saat }, (_, d) => O.kitap(S, i, d)).filter(Boolean); return ks.length ? `s. ${ks[0].b}–${ks[ks.length - 1].sn}` : ''; })()}</td>` : ''}<td class="kucuk-y">${esc(h.gun).replace(/\n+/g, '<br>')}</td></tr>`; }).join('')}</tbody></table>`;
     return baslik(`${S}. Sınıf Yıllık Plan`, `2026-2027 · ${sn.program} · haftada ${sn.saat} ders saati · ${rozet.meb} taslak yıllık çerçeve plan`,
       `<button class="btn" data-bas="yillik">🖨 Yazdır</button><button class="btn" data-word="yillik">⬇ Word</button>`) +
       (sn.gelecek_maarif ? `<p class="bilgi">ℹ️ ${S}. sınıf 2026-27'de <b>2018 programıyla</b> devam ediyor; Maarif programı 2027-28'de gelecek (${sn.gelecek_maarif.map(t => esc(t.ad)).join(', ')}). <a href="#analiz">Ayrıntı</a></p>` : '') +
@@ -210,6 +220,7 @@
       <div id="hafta-govde"><div class="iki-kolon"><div>
         <div class="kart-kutu"><h2>📋 Haftalık etkinlikler ${rozet.claude}</h2><ol class="etkinlik-l">${etk.map(e => `<li><b>${esc(e.ad)}</b><small>${esc(e.ne)}</small>${e.oyun ? `<a class="mini-btn" href="#oyna/${e.oyun}/${u}">▶ Tahtada aç</a>` : ''}${e.kagit ? `<button class="mini-btn" data-kagit="${u}">🖨 Kâğıdı yazdır</button>` : ''}</li>`).join('')}</ol>
           <p class="ogr-odev">📱 <b>Öğrenci uygulaması ödevi:</b> bu haftanın kelime kartları, cümle kurma, ${ARKADAS[S].ad} ile sohbet ve en az bir 1 Dakika düellosu.</p></div>
+        ${kitapKutu(hi)}
         ${uoyunKutu(S, u)}
         <div class="kart-kutu"><h2>🔤 Kelimeler ${rozet.claude}</h2>${kelimeIzgara(un.kelimeler.slice(...a.kelime))}</div>
         <div class="kart-kutu"><h2>🧩 Kalıp</h2><p class="kalip buyuk-k">${esc(un.cumle.k)}</p><ul>${un.cumle.o.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
@@ -233,6 +244,7 @@
       <tr><th>Tema / Ünite</th><td>${esc(un.ad)}</td><th>Hafta / Ders</th><td>${p.h.no}. hafta (${esc(p.h.tarih)}) · ${d + 1}. ders</td></tr>
       <tr><th>Süre</th><td>${DERS_DK} dk</td><th>Aşama</th><td>${p.a.ikon} ${p.a.ad} (${p.a.en})</td></tr>
       <tr><th>Öğrenme çıktıları</th><td colspan="3">${ciktiKodlari(S, p.u, p.a.no).map(esc).join('<br>')}</td></tr>
+      ${(k => k ? `<tr><th>Ders kitabı</th><td colspan="3"><b>${O.kitapMetin(k)}</b> · ${esc(O.kitapBec(k))}${k.etk.length ? ' · etkinlik ' + k.etk.join(', ') : ''} <a class="mini-btn" target="_blank" rel="noopener" href="${k.ok}">👩‍🏫 Kılavuz</a></td></tr>` : '')(O.kitap(S, hi, d))}
       <tr><th>Hedef kelimeler</th><td colspan="3">${un.kelimeler.slice(...p.a.kelime).map(k => `${k.e} ${esc(k.en)}`).join(' · ')}</td></tr>
       <tr><th>Dil kalıbı</th><td colspan="3">${esc(un.cumle.k)} — <i>${esc(un.cumle.o[0])}</i></td></tr>
       <tr><th>Araç-gereç</th><td colspan="3">Akıllı tahta (Öğretmenler Odası · English), ders kitabı, A4 etkinlik kâğıdı, öğrenci uygulaması</td></tr>

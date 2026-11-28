@@ -25,9 +25,9 @@
     const uo = (UOYUN[s] || [])[u] || [];
     const oyunlar = [...uo.map((x, j) => ({ id: 'u' + j, ad: x.ad + ' · ' + OYUN.UTUR[x.t].ad })), { id: 'hafiza', ad: OYUN_AD('hafiza') }, { id: 'halat', ad: OYUN_AD('halat') }, { id: 'eksik', ad: OYUN_AD('eksik') }, { id: 'cumle', ad: OYUN_AD('cumle') }, { id: 'av', ad: OYUN_AD('av') }];
     const oyunSira = (a.no + d) % oyunlar.length;
-    const dinlemeli = [2, 3, 4].includes(a.no) && (d % 2 === 1 || a.no === 3);
+    const ktb = O.kitap(s, hi, d), dinlemeli = ktb ? ktb.bec.some(e => e === 'L' || e === 'DS') : ([2, 3, 4].includes(a.no) && (d % 2 === 1 || a.no === 3));
     const sorular = O.sec(ks, 3).map(k => ({ k, sec: O.karistir([k].concat(O.sec(ks.filter(x => x.en !== k.en), 2))) }));
-    const kitapSayfa = c.sayfa || '';
+    const kt = O.kitap(s, hi, d), kitapSayfa = kt ? `${kt.b}${kt.sn > kt.b ? '–' + kt.sn : ''}` : (c.sayfa || '');
     const asamalar = [
       { tip: 'tekrar', ad: d === 0 && a.sira === 1 ? 'Önceki dersin tekrarı' : 'Isınma ve tekrar', dk: 5, ikon: '🔁', kelimeler: O.sec(onceki, 6),
         amac: 'Önceki kelimeleri hatırlatmak, derse hazırlamak (iyi oluş + ön bilgi).',
@@ -35,7 +35,7 @@
       { tip: 'yeni', ad: 'Yeni kelimeler', dk: 7, ikon: '🔤', kelimeler: yeni,
         amac: `Hedef kelimeleri resim + ses ile sunmak (${a.no === 0 ? 'ilk 5 kelime' : 'tüm kelimeler'}). Koro tekrarı, gölge tekrar, fısıltı zinciri.`,
         yonerge: ['Look and listen.', 'Listen and repeat, please.', 'Say it louder!', 'Whisper it to your friend.'] },
-      { tip: 'kitap', ad: 'Ders kitabı etkinliği', dk: 8, ikon: '📖', sayfa: kitapSayfa,
+      { tip: 'kitap', ad: 'Ders kitabı etkinliği', dk: 8, ikon: '📖', sayfa: kitapSayfa, kt,
         amac: 'Ders kitabındaki ilgili etkinliği yapmak. Uygulama kitabın yerine geçmez; kitabı destekler.',
         yonerge: [`Open your books at page ${kitapSayfa || '…'}, please.`, 'Look at the pictures.', 'Listen and point.', 'Work in pairs.', 'Let\'s check the answers.'] },
       dinlemeli ? dinlemeAsamasi(s, un, ark) : konusmaAsamasi(s, un, ark),
@@ -72,7 +72,7 @@
     switch (st.tip) {
       case 'tekrar': return `<div class="og-baslik">🔁 Let's remember!</div><div class="og-izgara">${st.kelimeler.map(k => `<div class="og-kart"><span class="emo">${k.e}</span>${durum.goster ? `<b>${esc(k.en)}</b>` : '<b class="gizli">?</b>'}</div>`).join('')}</div>`;
       case 'yeni': { const k = st.kelimeler[durum.i % st.kelimeler.length]; return `<div class="og-baslik">🔤 New words · ${durum.i % st.kelimeler.length + 1}/${st.kelimeler.length}</div><div class="og-tek"><span class="emo dev2">${k.e}</span><b>${esc(k.en)}</b></div>`; }
-      case 'kitap': return `<div class="og-kitap"><span class="emo dev2">📖</span><h2>Open your books!</h2>${st.sayfa ? `<p class="og-sayfa">Page ${esc(st.sayfa)}</p>` : ''}<p class="og-kalip">${esc(ctx.un.cumle.k)}</p></div>`;
+      case 'kitap': return `<div class="og-kitap"><span class="emo dev2">📖</span><h2>Open your books!</h2>${st.sayfa ? `<p class="og-sayfa">Page ${esc(st.sayfa)}</p>` : ''}${st.kt && st.kt.etk.length ? `<p class="og-kalip">Activities ${st.kt.etk.join(', ')}</p>` : ''}<p class="og-kalip">${esc(ctx.un.cumle.k)}</p></div>`;
       case 'konusma': return `<div class="og-baslik">🗣️ Let's talk! <small>${ark.simge} ${esc(ark.ad)} & you</small></div>
         <div class="og-diyalog">${st.diyalog.map((t, i) => `<p class="a"><b>A</b> ${esc(t[0])}</p><p class="b"><b>B</b> ${durum.goster || i === 0 ? esc(t[1]) : '…………'}</p>`).join('')}</div>
         <p class="og-kalip">Your turn: ${esc(st.kalip)}</p>`;
@@ -115,7 +115,8 @@
     if (st.tip === 'tekrar') ozel = `<div class="dp-blok"><h4>Beklenen cevaplar</h4><p>${st.kelimeler.map(k => `${k.e} ${esc(k.en)}`).join(' · ')}</p><button class="btn" data-k="goster">${durum.goster ? '🙈 Kelimeleri gizle' : '👁 Kelimeleri göster'}</button></div>`;
     if (st.tip === 'yeni') { const k = st.kelimeler[durum.i % st.kelimeler.length]; ozel = `<div class="dp-blok"><h4>${esc(k.en)} · ${esc(k.tr)}</h4><p class="soluk">Örnek: ${esc(ctx.un.cumle.o.find(c => c.toLowerCase().includes(k.en.toLowerCase().split(' ')[0])) || ctx.un.cumle.o[0])}</p>
       <div class="satir"><button class="btn" data-k="geri">◀</button><button class="btn ana" data-k="ses">🔊 Söyle</button><button class="btn" data-k="ileri">▶</button></div><p class="soluk">${st.kelimeler.map((x, j) => j === durum.i % st.kelimeler.length ? `<b>${esc(x.en)}</b>` : esc(x.en)).join(' · ')}</p></div>`; }
-    if (st.tip === 'kitap') ozel = `<div class="dp-blok"><h4>Ders kitabı</h4><label>Kitapta kaldığınız sayfa <input data-sayfa value="${esc(st.sayfa)}" inputmode="numeric" style="width:90px"></label><p class="soluk">${esc(ctx.c.kitap || 'MEB İngilizce ders kitabı')} · Sayfa numarası sonraki derse de taşınır.</p></div>`;
+    if (st.tip === 'kitap') ozel = st.kt ? `<div class="dp-blok"><h4>📖 ${esc(st.kt.ad)}</h4><p><b>Sayfa ${esc(st.sayfa)}</b> · ${esc(O.kitapBec(st.kt))}${st.kt.etk.length ? ' · etkinlik ' + st.kt.etk.join(', ') : ''}</p><div class="satir"><a class="btn" target="_blank" rel="noopener" href="${st.kt.dk}">📖 Kitapta aç</a><a class="btn ana" target="_blank" rel="noopener" href="${st.kt.ok}">👩‍🏫 Öğretmen kılavuzunda aç</a><a class="btn" target="_blank" rel="noopener" href="${st.kt.etkUrl}">🖥️ Etkileşimli kitap</a></div><p class="soluk">Kılavuzda her etkinliğin nasıl yapılacağı ve cevaplar bu sayfada. Başka bir sayfada kaldıysanız Derslerim → Şube ayarları'na yazın.</p></div>`
+      : `<div class="dp-blok"><h4>Ders kitabı</h4><label>Kitapta kaldığınız sayfa <input data-sayfa value="${esc(st.sayfa)}" inputmode="numeric" style="width:90px"></label><p class="soluk">${esc(ctx.c.kitap || 'Ders kitabı')} · Sayfa numarası sonraki derse de taşınır.</p></div>`;
     if (st.tip === 'konusma') ozel = `<div class="dp-blok"><h4>Model diyalog (B cevapları)</h4>${st.diyalog.map(t => `<p>A: ${esc(t[0])}<br><b>B: ${esc(t[1])}</b></p>`).join('')}<button class="btn" data-k="goster">${durum.goster ? '🙈 B cevaplarını gizle' : '👁 B cevaplarını göster'}</button>
       <h4>Kalıp örnekleri</h4><ul>${st.ornekler.map(o => `<li>${esc(o)}</li>`).join('')}</ul><p class="soluk">İkili çalışma: A ${esc(ctx.ark.ad)} olur, B kendisi. 2 dk sonra rol değişimi; 2 gönüllü çift tahtada canlandırır.</p></div>`;
     if (st.tip === 'dinleme') ozel = `<div class="dp-blok"><h4>🎧 Dinleme kontrolü</h4>
@@ -141,7 +142,7 @@
     const H = O.sinif(c.sinif).saat;
     return `<div class="ders-kart"><div class="dk-sol"><span class="dk-saat">${dno}. ders</span><b class="dk-sinif">${esc(c.ad)}</b></div>
       <div class="dk-orta"><b>${esc(un.ad)}</b> · ${h.no}. hafta · ${p.d + 1}/${H}. ders · ${a.ikon} ${a.ad}<br>
-        <span class="soluk">${un.kelimeler.slice(...a.kelime).map(k => k.e).join(' ')} · ${esc(un.cumle.k)}${c.sayfa ? ` · 📖 s. ${esc(c.sayfa)}` : ''}${p.durum === 'yarim' ? ' · ⏸ yarım kalmıştı' : p.durum === 'tekrar' ? ' · 🔁 tekrar edilecek' : ''}</span></div>
+        <span class="soluk">${(k => k ? `📖 Kitap ${O.kitapMetin(k)} (${esc(O.kitapBec(k))}) · ` : c.sayfa ? `📖 s. ${esc(c.sayfa)} · ` : '')(O.kitap(c.sinif, p.hi, p.d))}${un.kelimeler.slice(...a.kelime).map(k => k.e).join(' ')} · ${esc(un.cumle.k)}${p.durum === 'yarim' ? ' · ⏸ yarım kalmıştı' : p.durum === 'tekrar' ? ' · 🔁 tekrar edilecek' : ''}</span></div>
       <div class="dk-sag"><a class="btn ana" href="#ders/${c.kod}">▶ Dersi Başlat</a><button class="btn" data-paket="${c.kod}">🖨 Yazdırılacaklar</button><a class="btn" href="#odevler/yeni/${c.kod}">📌 Ödev</a>
         ${c.zoom ? `<a class="btn zoom" target="_blank" rel="noopener" href="${esc(c.zoom)}">🎥 Zoom</a>` : ''}${c.teams ? `<a class="btn teams" target="_blank" rel="noopener" href="${esc(c.teams)}">🟣 Teams</a>` : ''}</div></div>`;
   }
@@ -160,7 +161,7 @@
       <div class="kart-kutu"><h2>🏫 Şube ayarları</h2><div class="sube-izgara">${cs.map(c => { const p = ilerleme(c), h = O.haftalar(c.sinif)[p.hi];
         return `<form class="sube-k" data-sube="${c.kod}"><h3>${esc(c.ad)} <small class="soluk">${c.kod} · ${c.ogrenciler.length || '?'} öğrenci</small></h3>
           <label>Ders kitabı <input name="kitap" value="${esc(c.kitap || '')}" placeholder="MEB İngilizce ${c.sinif}. sınıf"></label>
-          <label>Kitapta kalınan sayfa <input name="sayfa" value="${esc(c.sayfa || '')}" inputmode="numeric"></label>
+          <label>Kitapta kaldığım sayfa <input name="sayfa" value="${esc(c.sayfa || '')}" inputmode="numeric" placeholder="${O.kitapVar(c.sinif) ? 'ör. 34 → o sayfanın dersine geçer' : ''}"></label>
           <label>Sınıf mevcudu <input name="mevcut" type="number" min="1" value="${c.mevcut || c.ogrenciler.length || ''}"></label>
           <label>Zoom linki <input name="zoom" type="url" value="${esc(c.zoom || '')}" placeholder="https://zoom.us/j/…"></label>
           <label>Teams linki <input name="teams" type="url" value="${esc(c.teams || '')}" placeholder="https://teams.microsoft.com/l/meetup-join/…"></label>
@@ -170,8 +171,9 @@
   };
   EK.derslerim = () => {
     $$('[data-pr]').forEach(s => s.onchange = () => { const pr = program(); if (s.value) pr[s.dataset.pr] = s.value; else delete pr[s.dataset.pr]; O.yaz('dersProgrami', pr); U.ciz(); });
-    $$('[data-sube]').forEach(f => f.onsubmit = e => { e.preventDefault(); const c = sinifBul(f.dataset.sube); ['kitap', 'sayfa', 'zoom', 'teams'].forEach(k => c[k] = f[k].value.trim()); c.mevcut = +f.mevcut.value || null;
-      c.ilerleme = { hi: +f.hi.value, d: +f.d.value, asama: 0 }; sinifYaz(c); O.sunucuGetir({ islem: 'sinif-kaydet', anahtar: O.ayar('anahtar', ''), veri: JSON.stringify(c) }).catch(() => { }); f.querySelector('.ana').textContent = '✅ Kaydedildi'; setTimeout(U.ciz, 700); });
+    $$('[data-sube]').forEach(f => f.onsubmit = e => { e.preventDefault(); const c = sinifBul(f.dataset.sube), eskiSayfa = c.sayfa; ['kitap', 'sayfa', 'zoom', 'teams'].forEach(k => c[k] = f[k].value.trim()); c.mevcut = +f.mevcut.value || null;
+      c.ilerleme = { hi: +f.hi.value, d: +f.d.value, asama: 0 };
+      const sd = c.sayfa && c.sayfa !== eskiSayfa ? O.sayfadanDers(c.sinif, c.sayfa) : null; if (sd) c.ilerleme = { hi: sd.hi, d: sd.d, asama: 0 }; sinifYaz(c); O.sunucuGetir({ islem: 'sinif-kaydet', anahtar: O.ayar('anahtar', ''), veri: JSON.stringify(c) }).catch(() => { }); f.querySelector('.ana').textContent = '✅ Kaydedildi'; setTimeout(U.ciz, 700); });
     const bs = $('[data-baski]'); if (bs) bs.onchange = () => O.ayarYaz('baski', bs.value);
     $$('[data-paket]').forEach(b => b.onclick = () => yazdirmaPaketi(sinifBul(b.dataset.paket)));
   };
@@ -279,7 +281,7 @@
   };
 
   /* ---------- Ödevler ---------- */
-  const GOREVLER = [['kart', '🃏 Kelime kartları'], ['u0', '🎯 Ünite oyunu 1'], ['u1', '🎯 Ünite oyunu 2'], ['cumle', '🧩 Cümle kur'], ['sohbet', '💬 Yabancı arkadaşla sohbet'], ['konusma', '🎙️ Konuşma sınavı provası'], ['dakika', '⏱️ 1 Dakika Kelime'], ['av', '🔎 Kelime avı']];
+  const GOREVLER = [['ck', '📘 Çalışma kitabı'], ['kart', '🃏 Kelime kartları'], ['u0', '🎯 Ünite oyunu 1'], ['u1', '🎯 Ünite oyunu 2'], ['cumle', '🧩 Cümle kur'], ['sohbet', '💬 Yabancı arkadaşla sohbet'], ['konusma', '🎙️ Konuşma sınavı provası'], ['dakika', '⏱️ 1 Dakika Kelime'], ['av', '🔎 Kelime avı']];
   const odevler = () => O.oku('odevler', []);
   function odevFormHTML(c, u) {
     const bitis = new Date(); bitis.setDate(bitis.getDate() + 7);
@@ -291,6 +293,7 @@
   }
   function odevOlustur(kod, u, gorevler, son, not) {
     const c = sinifBul(kod), o = { i: 'O' + Date.now().toString(36).toUpperCase(), k: kod, s: c.sinif, u, g: gorevler, son, n: not, z: Date.now() };
+    if (gorevler.includes('ck')) { const p = ilerleme(c), k = O.kitap(c.sinif, p.hi, p.d); o.ck = k && k.ck ? `s. ${k.ck.b}–${k.ck.sn}` : (c.sayfa ? 'kitaptaki ilgili sayfalar' : ''); }
     const l = odevler(); l.push(o); O.yaz('odevler', l);
     O.sunucuGetir({ islem: 'odev-kaydet', anahtar: O.ayar('anahtar', ''), veri: JSON.stringify(o) }).catch(() => { });
     return o;

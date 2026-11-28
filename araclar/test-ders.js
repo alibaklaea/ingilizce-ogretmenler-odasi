@@ -21,6 +21,17 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   await p.fill('[data-sube] [name=zoom]', 'https://zoom.us/j/123456789'); await p.fill('[data-sube] [name=teams]', 'https://teams.microsoft.com/l/meetup-join/abc'); await p.fill('[data-sube] [name=sayfa]', '34');
   await p.click('[data-sube] .ana'); await bekle(900);
   ok(await p.$('.ders-kart .btn.zoom') && await p.$('.ders-kart .btn.teams'), 'zoom/teams düğmesi yok');
+  // kitap: "34. sayfada kaldım" → o sayfanın dersine geçti mi?
+  const il34 = await p.evaluate(K => { const c = JSON.parse(localStorage.getItem('ing.siniflar')).find(x => x.kod === K), k = ORTAK.kitap(3, c.ilerleme.hi, c.ilerleme.d); return k && k.b <= 34 && 34 <= k.sn; }, KOD);
+  ok(il34, 'sayfa 34 → ders eşlemesi yanlış');
+  ok(await p.evaluate(() => /📖 Kitap s\. \d+/.test(document.querySelector('.ders-kart').innerText)), 'derslerim kartında kitap sayfası yok');
+  await p.evaluate(() => location.hash = 'hafta/9'); await bekle(300);
+  ok(await p.evaluate(() => { const a = document.querySelector('.kitap-k a[href*="ingilizce3dk.pdf#page="]'), b = document.querySelector('.kitap-k a[href*="ingilizce3ok.pdf#page="]'); return !!(a && b); }), 'haftalık planda kitap/kılavuz bağlantısı yok');
+  await p.evaluate(() => location.hash = 'gunluk/9/0'); await bekle(300);
+  ok(await p.evaluate(() => document.querySelector('#gunluk-govde').innerText.includes('Ders kitabı')), 'günlük planda ders kitabı satırı yok');
+  await p.evaluate(() => location.hash = 'yillik'); await bekle(300);
+  ok(await p.evaluate(() => [...document.querySelectorAll('.plan thead th')].some(t => t.textContent === 'Ders kitabı')), 'yıllık tabloda kitap sütunu yok');
+  await p.evaluate(() => location.hash = 'derslerim'); await bekle(300);
   await p.screenshot({ path: path.join(CIKTI, 'derslerim.png') });
   // ders akışı
   await p.click('.ders-kart a[href^="#ders/"]'); await bekle(400);
@@ -30,6 +41,10 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   const [pop] = await Promise.all([c.waitForEvent('page'), p.click('[data-ekran]')]); await pop.waitForLoadState(); await bekle(700);
   ok(await pop.evaluate(() => !!document.querySelector('#sahne-kok .ders-sahne')), 'öğrenci ekranı eşlenmedi');
   ok(await pop.evaluate(() => !document.querySelector('.ders-panel') && !document.querySelector('.ust') || getComputedStyle(document.querySelector('.ust')).display === 'none'), 'öğrenci ekranında öğretmen öğeleri görünüyor');
+  await p.click('[data-git="2"]'); await bekle(400);
+  ok(await p.evaluate(() => !!document.querySelector('.ders-panel a[href*="ingilizce3ok.pdf#page="]')), 'kitap aşamasında kılavuz bağlantısı yok');
+  ok(await pop.evaluate(() => /Page \d+/.test(document.body.innerText)), 'öğrenci ekranında kitap sayfası yok');
+  await p.click('[data-git="0"]'); await bekle(300);
   for (let i = 1; i < n; i++) {
     await p.click('[data-sonraki]'); await bekle(350);
     const tip = await p.evaluate(() => document.querySelector('.ders-adimlar li.aktif b').textContent);
@@ -46,6 +61,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   await pop.close();
   // ödev
   await p.goto(kok + '/index.html#odevler/yeni/' + KOD); await bekle(400);
+  await p.evaluate(() => { const ck = document.querySelector('.odev-form input[value="ck"]'); if (ck) ck.checked = true; });
   await p.click('[data-odevyap]'); await bekle(300);
   const link = await p.$eval('.odev-link textarea', t => t.value); ok(/ogrenci\.html\?k=3A-1111&o=/.test(link), 'ödev linki yok: ' + link);
   ok(await p.$('a[href^="https://wa.me/"]'), 'WhatsApp düğmesi yok');
@@ -53,6 +69,8 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   const q = link.split('ogrenci.html')[1];
   await t.goto(kok + '/ogrenci.html' + q); await t.evaluate(K => localStorage.setItem('ing.profil', JSON.stringify({ kod: K, ad: 'Ece', s: 3 })), KOD); await t.goto(kok + '/ogrenci.html' + q); await bekle(400);
   ok(await t.$$eval('.odev-kutu .gorev', l => l.length) === 3, 'öğrencide ödev görevleri yok');
+  ok(await t.evaluate(() => /Çalışma kitabı\s*s\. \d+–\d+/.test(document.querySelector('.odev-kutu [data-g="ck"]').innerText)), 'çalışma kitabı sayfası öğrenciye gitmedi');
+  await t.click('.odev-kutu [data-g="ck"]'); await bekle(250); ok(await t.$('.odev-kutu [data-g="ck"].tamam'), 'çalışma kitabı "yaptım" işlenmedi');
   await t.screenshot({ path: path.join(CIKTI, 'ogrenci-odev.png') });
   await t.click('.odev-kutu [data-g="kart"]'); await bekle(300);
   for (let i = 0; i < 12 && !(await t.$('.oyun-son')); i++) { await t.click('[data-b="1"]'); await bekle(80); }
