@@ -102,3 +102,9 @@ Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa e�
 - [data-kitapac="s|dk|bas|son"] her yerde görüntüleyiciyi açar (haftalık plan, günlük plan, Dersi Başlat). Ders kitabı aşamasında "Sayfayı tahtada göster" + ◀▶ → öğrenci ekranında tam yükseklik sayfa (durum.kitap); görüntüleyiciden "Tahtada göster".
 - Not: öğrenci ekranı ayrı pencere ama aynı cihaz → aynı IndexedDB; başka cihazda açılırsa orada da PDF seçilmeli.
 - Test: araclar/test-kitapgor.js (15, internet + kaynak/kitaplar/7-ders.pdf gerekir).
+
+## Tema sonu değerlendirme (29 Kasım 2026)
+- Ortağın raporu 2.6. Daha fazla → "Tema Değerlendirme" (#degerlendirme/u/kod) + ünite sayfasında düğme. js/degerlendirme.js.
+- Sorular ünitenin elle hazırlanmış içeriğinden (yeni İngilizce üretilmez): Dinleme 5 (kelime ya da örnek cümle → 4 resim; resmi karışan kelimeler dışarıda, her ses tek soruda, çeldirici seste geçmez), Okuma 4 (sohbetin doğru/yanlış cevapları), Yazma (2-4: resme bak yaz, 4 kelime; 5-8: kalıpla 3-5 cümle + 3 ölçütlü rubrik), Konuşma (4 sohbet sorusu + 4 ölçütlü rubrik). Tohum s*100+u → kâğıt ve anahtar hep eşleşir.
+- Puan: her beceri 25, toplam 100; düzey <40 Henüz değil, <60 Gelişiyor, <80 Yeterli, ≥80 Çok iyi. Şube puan tablosu localStorage ing.degerlendirme; sınıf özeti en zayıf beceriyi ve Kitaba destek önerisini gösterir.
+- Test: araclar/test-degerlendirme.js (13; 58 ünitenin hepsinde soru bütünlüğü).

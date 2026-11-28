@@ -268,7 +268,7 @@
     u = +u; const un = O.unite(S, u), m = un.meb;
     const resmi = m.kelime ? [['Hedef kelimeler', m.kelime], ['Dil kalıpları', m.kalip], ['Sosyal dil', m.sosyal], ['Ses (fonoloji)', m.ses], ['Anahtar kavramlar', m.kavram], ['Ölçme (performans görevi)', m.olcme]]
       : [['İşlevler ve kullanışlı dil', m.fonksiyon], ['Öğrenme çıktıları', m.cikti], ['Bağlamlar ve görevler', m.baglam], ['Ölçme', m.olcme]];
-    return baslik(`${u + 1}. ${esc(un.ad)}`, `${S}. sınıf · ${O.temaHaftalari(S, u).length} hafta`, `<a class="btn" href="#hafta/${O.temaHaftalari(S, u)[0]}">Haftalık plan</a><button class="btn" data-kagit="${u}">🖨 A4 kâğıt</button>`) +
+    return baslik(`${u + 1}. ${esc(un.ad)}`, `${S}. sınıf · ${O.temaHaftalari(S, u).length} hafta`, `<a class="btn" href="#hafta/${O.temaHaftalari(S, u)[0]}">Haftalık plan</a><button class="btn" data-kagit="${u}">🖨 A4 kâğıt</button><a class="btn" href="#degerlendirme/${u}">📝 Tema değerlendirme</a>`) +
       `<div class="iki-kolon"><div><div class="kart-kutu"><h2>Bizim içerik ${rozet.claude}</h2>${kelimeIzgara(un.kelimeler)}<p class="kalip buyuk-k">${esc(un.cumle.k)}</p><ul>${un.cumle.o.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${sohbetOnizle(un)}</div></div>
       <div>${uoyunKutu(S, u)}<div class="kart-kutu"><h2>Resmî program ${rozet.meb}</h2>${m.meb ? `<p><a target="_blank" rel="noopener" href="https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/${m.meb}">tymm.meb.gov.tr'de aç ↗</a></p>` : ''}
         ${resmi.filter(x => x[1]).map(x => `<details ${x[0].startsWith('Hedef') || x[0].startsWith('İşlev') ? 'open' : ''}><summary>${x[0]}</summary><pre>${esc(x[1])}</pre></details>`).join('')}
@@ -382,7 +382,7 @@
 
   /* ---------- yönlendirme ---------- */
   const MENU = [['derslerim', 'Derslerim'], ['haftalar', 'Haftalar'], ['bugun', 'Bu Hafta'], ['gunluk', 'Günlük Plan'], ['tahta', 'Tahta Oyunları'], ['odevler', 'Ödevler'], ['online', 'Online Ders'], ['sinav', 'Sınav Hazırlık'], ['seviye', 'Seviye Testi'], ['raporlar', 'Raporlar'], ['siniflar', 'Sınıflarım']];
-  const DIGER = [['hafta', 'Haftalık Plan'], ['yillik', 'Yıllık Tablo'], ['uniteler', 'Üniteler'], ['kaynaklar', 'Kaynaklar'], ['analiz', 'Analiz'], ['ayarlar', 'Ayarlar']];
+  const DIGER = [['degerlendirme', 'Tema Değerlendirme'], ['hafta', 'Haftalık Plan'], ['yillik', 'Yıllık Tablo'], ['uniteler', 'Üniteler'], ['kaynaklar', 'Kaynaklar'], ['analiz', 'Analiz'], ['ayarlar', 'Ayarlar']];
   const EK = {};
   function ciz() {
     OYUN.dur();
