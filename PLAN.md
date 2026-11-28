@@ -81,3 +81,10 @@ Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa e�
 - Elle sabitlenen: 2. sınıf Tema 2 başlangıcı s.27 (metinde yok); 5. sınıf tekrar 16-27, 6. sınıf tekrar 12-26 (5. sınıf tekrarı); 6. sınıf tema açılışı = Get Ready sayfası - 1.
 - Uygulamada: haftalık plan kitap kartı, günlük plan satırı, yıllık tablo sütunu, Bu Hafta, Derslerim, Dersi Başlat kitap aşaması (dinleme/konuşma seçimi kitabın becerisine göre), şube "kitapta kaldığım sayfa" → o derse geçiş, ödevde Çalışma kitabı görevi.
 - 4, 7, 8. sınıf (2018 programı) kitapları okula göre yayınevi değişiyor (MEB, Bilim ve Kültür, Tutku…); resmî PDF adresi bulunamadı → sayfa elle girilir. Ortak öğretmenden yayınevi bilgisi istenecek.
+
+## 4, 7, 8. sınıf kitapları + Kitaba destek (28 Kasım 2026, akşam)
+- Kullanıcı İndirilenler'e MEB Yayınları 2025-2026 English 4, 7, 8 (2018 programı) PDF'lerini koydu → kaynak/kitaplar/{4,7,8}-ders.pdf (git dışı). Resmî çevrimiçi adres yok (cdn.eba 404) → uygulamada bağlantı yok, basılı sayfa no.
+- kitap_uret.py: ESKI=(4,7,8), ünite kapağı 'Go to the unit' (4,7) / elle 8: {1:10,…,10:152}; SONSAYFA {4:129,7:140,8:163}; başlık+fiil becerileri (UG ünite girişi, SG şarkı, O oyun, PT alıştırma). Kayma 4:1, 7:2, 8:1. Artık 2-8 tüm sınıflar eşleşik.
+- js/destek.js: Kitaba destek (beceri → araştırmaya dayalı etkinlik, yaş bandı k/o/b). Haftalık plan kartı, günlük plan satırı, Dersi Başlat kitap aşaması ("Tahtada göster" → öğrenci ekranı). Yöntemler ve kaynaklar: YONTEMLER.md.
+- Test: araclar/test-destek.js (34), test-ders 33, test 157, denetle 58 ünite.
+- Bekleyen: "Indivech … Z kitapları" — kullanıcıdan doğru ad/site istenecek (aramada bulunamadı).

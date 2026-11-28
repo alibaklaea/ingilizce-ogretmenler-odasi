@@ -119,12 +119,13 @@
   O.koddanSinif = kod => { const m = String(kod).match(/^(\d)/); return m ? Number(m[1]) : null; };
 
   /* ---------- MEB ders kitabı (js/kitap.js: yalnız sayfa/beceri yapısı) ---------- */
-  O.BEC = { DS: 'Dijital hikâye', L: 'Dinleme', S: 'Konuşma', V: 'Kelime', G: 'Dil bilgisi', Pr: 'Telaffuz', R: 'Okuma', W: 'Yazma', ST: 'Resimli hikâye', C: 'CLIL / kültür', P: 'Proje', RV: 'Tekrar', CY: 'Öz değerlendirme' };
+  O.BEC = { DS: 'Dijital hikâye', L: 'Dinleme', S: 'Konuşma', V: 'Kelime', G: 'Dil bilgisi', Pr: 'Telaffuz', R: 'Okuma', W: 'Yazma', ST: 'Resimli hikâye', C: 'CLIL / kültür', P: 'Proje', RV: 'Tekrar', CY: 'Öz değerlendirme', UG: 'Ünite girişi', SG: 'Şarkı / tekerleme', O: 'Oyun', PT: 'Alıştırma / test' };
   O.kitapVar = s => !!(window.KITAP && KITAP[s]);
   O.kitap = (s, hi, d) => { const K = window.KITAP && KITAP[s]; if (!K) return null; const x = K.dersler[hi + '-' + d]; if (!x) return null;
     const t = K.temalar.find(y => y.no === x.tema), ck = t && t.ck;
-    return Object.assign({}, x, { b: x.bas - K.kayma, sn: x.son - K.kayma, dk: K.url.dk + '#page=' + x.bas, ok: K.url.ok + '#page=' + x.bas, etkUrl: K.etk, ad: K.ad,
-      ck: ck ? { b: ck[0], sn: ck[1], url: K.url.ck + '#page=' + ck[0] } : null }); };
+    const u = K.url; // 4, 7, 8. sınıf (2018 programı): resmî çevrimiçi PDF yok → bağlantılar null, yalnız sayfa/beceri
+    return Object.assign({}, x, { b: x.bas - K.kayma, sn: x.son - K.kayma, dk: u ? u.dk + '#page=' + x.bas : null, ok: u ? u.ok + '#page=' + x.bas : null, etkUrl: K.etk || null, ad: K.ad,
+      ck: ck && u ? { b: ck[0], sn: ck[1], url: u.ck + '#page=' + ck[0] } : null }); };
   O.kitapMetin = k => k ? `s. ${k.b}${k.sn > k.b ? '–' + k.sn : ''}` : '';
   O.kitapBec = k => k ? k.bec.map(e => O.BEC[e] || e).join(', ') : '';
   O.sayfadanDers = (s, basili) => { const K = window.KITAP && KITAP[s]; if (!K) return null; const p = +basili + K.kayma;

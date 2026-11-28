@@ -72,7 +72,8 @@
     switch (st.tip) {
       case 'tekrar': return `<div class="og-baslik">🔁 Let's remember!</div><div class="og-izgara">${st.kelimeler.map(k => `<div class="og-kart"><span class="emo">${k.e}</span>${durum.goster ? `<b>${esc(k.en)}</b>` : '<b class="gizli">?</b>'}</div>`).join('')}</div>`;
       case 'yeni': { const k = st.kelimeler[durum.i % st.kelimeler.length]; return `<div class="og-baslik">🔤 New words · ${durum.i % st.kelimeler.length + 1}/${st.kelimeler.length}</div><div class="og-tek"><span class="emo dev2">${k.e}</span><b>${esc(k.en)}</b></div>`; }
-      case 'kitap': return `<div class="og-kitap"><span class="emo dev2">📖</span><h2>Open your books!</h2>${st.sayfa ? `<p class="og-sayfa">Page ${esc(st.sayfa)}</p>` : ''}${st.kt && st.kt.etk.length ? `<p class="og-kalip">Activities ${st.kt.etk.join(', ')}</p>` : ''}<p class="og-kalip">${esc(ctx.un.cumle.k)}</p></div>`;
+      case 'kitap': if (durum.destek != null) { const x = destekler(st, ctx)[durum.destek]; if (x && x.tahta) return DESTEK.tahtaHTML(x.tahta); }
+        return `<div class="og-kitap"><span class="emo dev2">📖</span><h2>Open your books!</h2>${st.sayfa ? `<p class="og-sayfa">Page ${esc(st.sayfa)}</p>` : ''}${st.kt && st.kt.etk.length ? `<p class="og-kalip">Activities ${st.kt.etk.join(', ')}</p>` : ''}<p class="og-kalip">${esc(ctx.un.cumle.k)}</p></div>`;
       case 'konusma': return `<div class="og-baslik">🗣️ Let's talk! <small>${ark.simge} ${esc(ark.ad)} & you</small></div>
         <div class="og-diyalog">${st.diyalog.map((t, i) => `<p class="a"><b>A</b> ${esc(t[0])}</p><p class="b"><b>B</b> ${durum.goster || i === 0 ? esc(t[1]) : '…………'}</p>`).join('')}</div>
         <p class="og-kalip">Your turn: ${esc(st.kalip)}</p>`;
@@ -108,6 +109,13 @@
     kanal && kanal.postMessage({ tip: 'calma', caliyor: true }); sonr();
   }
 
+  /* ---------- kitaba destek (js/destek.js) ---------- */
+  const destekler = (st, ctx) => window.DESTEK && st.kt ? DESTEK.oner(ctx.un.s, st.kt, ctx.un, 2) : [];
+  function destekPanel(st, ctx, durum) {
+    const l = destekler(st, ctx); if (!l.length) return '';
+    return `<div class="dp-blok"><h4>🧩 Kitaba destek</h4>${l.map((x, i) => DESTEK.kartHTML(x, i, true)).join('')}${durum.destek != null ? '<button class="btn" data-destek="-1">↩ Tahtada kitap sayfasına dön</button>' : ''}</div>`;
+  }
+
   /* ---------- öğretmen paneli ---------- */
   function ogretmenHTML(st, ctx, durum) {
     const yon = `<div class="dp-blok"><h4>🗣️ Sınıf dili (söyleyin)</h4>${st.yonerge.map(y => `<p class="yon"><button class="mini-btn" data-oku="${esc(y)}">🔊</button> ${esc(y)}</p>`).join('')}</div>`;
@@ -115,7 +123,7 @@
     if (st.tip === 'tekrar') ozel = `<div class="dp-blok"><h4>Beklenen cevaplar</h4><p>${st.kelimeler.map(k => `${k.e} ${esc(k.en)}`).join(' · ')}</p><button class="btn" data-k="goster">${durum.goster ? '🙈 Kelimeleri gizle' : '👁 Kelimeleri göster'}</button></div>`;
     if (st.tip === 'yeni') { const k = st.kelimeler[durum.i % st.kelimeler.length]; ozel = `<div class="dp-blok"><h4>${esc(k.en)} · ${esc(k.tr)}</h4><p class="soluk">Örnek: ${esc(ctx.un.cumle.o.find(c => c.toLowerCase().includes(k.en.toLowerCase().split(' ')[0])) || ctx.un.cumle.o[0])}</p>
       <div class="satir"><button class="btn" data-k="geri">◀</button><button class="btn ana" data-k="ses">🔊 Söyle</button><button class="btn" data-k="ileri">▶</button></div><p class="soluk">${st.kelimeler.map((x, j) => j === durum.i % st.kelimeler.length ? `<b>${esc(x.en)}</b>` : esc(x.en)).join(' · ')}</p></div>`; }
-    if (st.tip === 'kitap') ozel = st.kt ? `<div class="dp-blok"><h4>📖 ${esc(st.kt.ad)}</h4><p><b>Sayfa ${esc(st.sayfa)}</b> · ${esc(O.kitapBec(st.kt))}${st.kt.etk.length ? ' · etkinlik ' + st.kt.etk.join(', ') : ''}</p><div class="satir"><a class="btn" target="_blank" rel="noopener" href="${st.kt.dk}">📖 Kitapta aç</a><a class="btn ana" target="_blank" rel="noopener" href="${st.kt.ok}">👩‍🏫 Öğretmen kılavuzunda aç</a><a class="btn" target="_blank" rel="noopener" href="${st.kt.etkUrl}">🖥️ Etkileşimli kitap</a></div><p class="soluk">Kılavuzda her etkinliğin nasıl yapılacağı ve cevaplar bu sayfada. Başka bir sayfada kaldıysanız Derslerim → Şube ayarları'na yazın.</p></div>`
+    if (st.tip === 'kitap') ozel = st.kt ? `<div class="dp-blok"><h4>📖 ${esc(st.kt.ad)}</h4><p><b>Sayfa ${esc(st.sayfa)}</b> · ${esc(O.kitapBec(st.kt))}${st.kt.etk.length ? ' · etkinlik ' + st.kt.etk.join(', ') : ''}</p>${st.kt.dk ? `<div class="satir"><a class="btn" target="_blank" rel="noopener" href="${st.kt.dk}">📖 Kitapta aç</a><a class="btn ana" target="_blank" rel="noopener" href="${st.kt.ok}">👩‍🏫 Öğretmen kılavuzunda aç</a><a class="btn" target="_blank" rel="noopener" href="${st.kt.etkUrl}">🖥️ Etkileşimli kitap</a></div><p class="soluk">Kılavuzda her etkinliğin nasıl yapılacağı ve cevaplar bu sayfada. Başka bir sayfada kaldıysanız Derslerim → Şube ayarları'na yazın.</p>` : `<p class="soluk">Basılı MEB Yayınları kitabı. Başka bir sayfada kaldıysanız Derslerim → Şube ayarları'na yazın.</p>`}</div>${destekPanel(st, ctx, durum)}`
       : `<div class="dp-blok"><h4>Ders kitabı</h4><label>Kitapta kaldığınız sayfa <input data-sayfa value="${esc(st.sayfa)}" inputmode="numeric" style="width:90px"></label><p class="soluk">${esc(ctx.c.kitap || 'Ders kitabı')} · Sayfa numarası sonraki derse de taşınır.</p></div>`;
     if (st.tip === 'konusma') ozel = `<div class="dp-blok"><h4>Model diyalog (B cevapları)</h4>${st.diyalog.map(t => `<p>A: ${esc(t[0])}<br><b>B: ${esc(t[1])}</b></p>`).join('')}<button class="btn" data-k="goster">${durum.goster ? '🙈 B cevaplarını gizle' : '👁 B cevaplarını göster'}</button>
       <h4>Kalıp örnekleri</h4><ul>${st.ornekler.map(o => `<li>${esc(o)}</li>`).join('')}</ul><p class="soluk">İkili çalışma: A ${esc(ctx.ark.ad)} olur, B kendisi. 2 dk sonra rol değişimi; 2 gönüllü çift tahtada canlandırır.</p></div>`;
@@ -244,6 +252,7 @@
       if (x === 'cal') { dinlemeCal(st, ctx, D.durum.hiz, 0); }
       if (x === 'durdur') { dinlemeDur = true; if (O.sesVar()) speechSynthesis.cancel(); }
     });
+    k.querySelectorAll('[data-destek]').forEach(b => b.onclick = () => deg('destek', +b.dataset.destek < 0 ? null : +b.dataset.destek));
     k.querySelectorAll('[data-satir]').forEach(b => b.onclick = () => dinlemeCal(st, ctx, D.durum.hiz, +b.dataset.satir, true));
     const hz = k.querySelector('[data-hiz]'); if (hz) hz.onchange = () => { D.durum.hiz = +hz.value; yayinla(); };
     const sy = k.querySelector('[data-sayfa]'); if (sy) sy.onchange = () => { D.c.sayfa = sy.value.trim(); sinifYaz(D.c); D.ctx = dersKur(D.c, D.p); D.ctx.c = D.c; D.ctx.kod = D.c.kod; dersCiz(); };
