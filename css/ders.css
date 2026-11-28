@@ -217,3 +217,22 @@ button.link { background: none; border: 0; padding: 0; color: var(--vurgu); text
 .sv-bar small { color: var(--dis); } .sv-bar .artti { color: #16a34a; } .sv-bar .azaldi { color: #be123c; }
 @media (max-width: 640px) { .sv-bar { grid-template-columns: 1fr 50px; } .sv-cubuk { grid-column: 1 / -1; order: 3; } }
 @media print { .ust, #hafta-bar, .sayfa-bas .sag, button.link { display: none !important; } .kart-kutu { break-inside: avoid; box-shadow: none; } }
+
+/* ---------- kitap görüntüleyici ---------- */
+.kg-perde { position: fixed; inset: 0; z-index: 1000; background: #1d2330; display: flex; flex-direction: column; color: #fff; }
+.kg-cubuk { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 14px; background: #121722; }
+.kg-bilgi { color: #b9c3d0; font-size: .9rem; }
+.kg-dug { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.kg-dug button { min-width: 42px; height: 40px; padding: 0 12px; border: 1px solid #3a4456; border-radius: 10px; background: #252d3c; color: #fff; font: inherit; font-size: 1rem; cursor: pointer; }
+.kg-dug button.ana { background: var(--vurgu); border-color: var(--vurgu); }
+.kg-dug button:focus-visible { outline: 3px solid #fff; }
+.kg-no { min-width: 64px; text-align: center; font-weight: 700; }
+.kg-alan { position: relative; flex: 1; overflow: auto; display: grid; place-items: center; padding: 4px; }
+.kg-alan canvas { background: #fff; box-shadow: 0 6px 30px rgba(0,0,0,.4); }
+.kg-durum { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 1.1rem; color: #cfd6df; padding: 0 20px; }
+.kg-bos { max-width: 560px; text-align: center; background: #fff; color: #1f2430; padding: 26px; border-radius: 18px; }
+.og-pdf { position: relative; width: 100%; height: 100%; min-height: 70vh; display: grid; place-items: center; overflow: hidden; }
+.og-pdf canvas { background: #fff; box-shadow: 0 6px 30px rgba(0,0,0,.25); border-radius: 4px; }
+.og-pdf .kg-durum { color: inherit; }
+@media (max-width: 640px) { .kg-dug { margin-left: 0; } .kg-cubuk b { width: 100%; } }
+.ders-sahne.tam .og-pdf { position: fixed; inset: 6px; height: auto; min-height: 0; z-index: 5; }

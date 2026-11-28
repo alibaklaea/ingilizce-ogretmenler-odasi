@@ -95,3 +95,10 @@ Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa e�
 - Rapor: genel + beceri çubukları, önceki testle karşılaştırma, 12 haftalık program önerisi, can-do (CEFR'den sadeleştirilmiş), yazdır/PDF. Kayıt: localStorage ing.seviye (öğrenci adıyla gruplanır).
 - Sorular özgün (Claude) → "deneme sürümü" etiketi; Nejla Hoca kontrol edecek (soruların doğallığı, seviye etiketleri, rubrik tanımları).
 - Test: araclar/test-seviye.js (15).
+
+## Kitap uygulama içinde (29 Kasım 2026)
+- Kullanıcı: "ders kitabını uygulamadan açık kullanabilelim". PDF'ler GitHub'a KONMADI (100 MB sınırı: 4. sınıf 122 MB, 7. sınıf 104 MB; hak MEB'de, uygulama ücretli).
+- js/kitapgor.js + js/vendor/pdf.js 3.11.174 (Apache 2.0, tembel yüklenir). 2,3,5,6: resmî cdn.eba PDF (CORS *, aralıklı indirme → yalnız o sayfa). 4,7,8 ya da başka yayınevi: öğretmen PDF'i bir kez seçer → IndexedDB 'ing-kitap' (yalnız o cihaz).
+- [data-kitapac="s|dk|bas|son"] her yerde görüntüleyiciyi açar (haftalık plan, günlük plan, Dersi Başlat). Ders kitabı aşamasında "Sayfayı tahtada göster" + ◀▶ → öğrenci ekranında tam yükseklik sayfa (durum.kitap); görüntüleyiciden "Tahtada göster".
+- Not: öğrenci ekranı ayrı pencere ama aynı cihaz → aynı IndexedDB; başka cihazda açılırsa orada da PDF seçilmeli.
+- Test: araclar/test-kitapgor.js (15, internet + kaynak/kitaplar/7-ders.pdf gerekir).

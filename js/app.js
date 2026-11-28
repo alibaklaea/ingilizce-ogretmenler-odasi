@@ -151,10 +151,10 @@
     const destek = window.DESTEK ? l.map(([d, k]) => [d, DESTEK.oner(S, k, un, 1)[0]]).filter(x => x[1]) : [];
     return `<div class="kart-kutu kitap-k"><h2>📖 Ders kitabı ${rozet.meb}</h2><p class="soluk">${esc(l[0][1].ad)} · sayfalar MEB yıllık planındaki ders saatlerine göre dağıtıldı.</p>
       <table class="plan"><tbody>${l.map(([d, k]) => `<tr><th>${d + 1}. ders</th><td><b>${O.kitapMetin(k)}</b><br><small>${esc(O.kitapBec(k))}${k.etk.length ? ' · etkinlik ' + k.etk.join(', ') : ''}</small></td>
-        <td>${bag ? `<a class="mini-btn" target="_blank" rel="noopener" href="${k.dk}">📖 Kitapta aç</a><a class="mini-btn" target="_blank" rel="noopener" href="${k.ok}">👩‍🏫 Kılavuzda aç</a>` : '<small class="soluk">basılı kitap</small>'}</td></tr>`).join('')}</tbody></table>
-      ${ck ? `<p>📘 Çalışma kitabı (bu tema): <b>s. ${ck.b}–${ck.sn}</b> <a class="mini-btn" target="_blank" rel="noopener" href="${ck.url}">Aç</a></p>` : ''}
+        <td><button class="mini-btn" data-kitapac="${S}|dk|${k.bas}|${k.son}">📖 Kitapta aç</button>${bag ? `<button class="mini-btn" data-kitapac="${S}|ok|${k.bas}|${k.son}">👩‍🏫 Kılavuzda aç</button>` : ''}</td></tr>`).join('')}</tbody></table>
+      ${ck ? `<p>📘 Çalışma kitabı (bu tema): <b>s. ${ck.b}–${ck.sn}</b> <button class="mini-btn" data-kitapac="${S}|ck|${ck.b}|${ck.sn}">Aç</button></p>` : ''}
       ${destek.length ? `<h3 class="destek-bas">🧩 Kitaba destek ${rozet.claude}</h3><p class="soluk">Kitabın o derste işlediği beceriye göre önerilir; ünitenin kendi kelimeleri ve kalıbıyla hazırlandı.</p>${destek.map(([d, x], i) => DESTEK.kartHTML(Object.assign({}, x, { ad: `${d + 1}. ders · ${x.ad}` }), i)).join('')}` : ''}
-      <p class="soluk">${bag ? "Kitabın metni uygulamaya kopyalanmaz; bağlantılar MEB'in resmî PDF'ini ilgili sayfada açar." : 'Bu sınıfın kitabının resmî çevrimiçi PDF\'i yok; sayfa numaraları basılı MEB Yayınları kitabına göredir. Kitabın metni uygulamaya kopyalanmaz.'}</p></div>`;
+      <p class="soluk">${bag ? "Kitap uygulamanın içinde, MEB'in resmî PDF'inden ilgili sayfada açılır (yalnız o sayfa indirilir)." : 'Bu sınıfın kitabının resmî çevrimiçi adresi yok: ilk açışta elinizdeki PDF\'i bir kez seçin; yalnız bu cihazda saklanır. Sayfa numaraları MEB Yayınları kitabına göredir.'}</p></div>`;
   };
   const sohbetOnizle = (un) => `<div class="sohbet-on">${un.sohbet.map(t => `<p><span>${ARKADAS[un.s].simge}</span> ${esc(t[0])}<br><span>🙂</span> <b>${esc(t[1])}</b></p>`).join('')}</div>`;
 
@@ -246,7 +246,7 @@
       <tr><th>Tema / Ünite</th><td>${esc(un.ad)}</td><th>Hafta / Ders</th><td>${p.h.no}. hafta (${esc(p.h.tarih)}) · ${d + 1}. ders</td></tr>
       <tr><th>Süre</th><td>${DERS_DK} dk</td><th>Aşama</th><td>${p.a.ikon} ${p.a.ad} (${p.a.en})</td></tr>
       <tr><th>Öğrenme çıktıları</th><td colspan="3">${ciktiKodlari(S, p.u, p.a.no).map(esc).join('<br>')}</td></tr>
-      ${(k => k ? `<tr><th>Ders kitabı</th><td colspan="3"><b>${O.kitapMetin(k)}</b> · ${esc(O.kitapBec(k))}${k.etk.length ? ' · etkinlik ' + k.etk.join(', ') : ''}${k.ok ? ` <a class="mini-btn" target="_blank" rel="noopener" href="${k.ok}">👩‍🏫 Kılavuz</a>` : ''}</td></tr>${(x => x ? `<tr><th>Kitaba destek</th><td colspan="3"><b>${esc(x.ad)}</b> <small>(${esc(x.yontem)})</small><ol>${x.adim.map(a => `<li>${esc(a)}</li>`).join('')}</ol></td></tr>` : '')(window.DESTEK && DESTEK.oner(S, k, un, 1)[0])}` : '')(O.kitap(S, hi, d))}
+      ${(k => k ? `<tr><th>Ders kitabı</th><td colspan="3"><b>${O.kitapMetin(k)}</b> · ${esc(O.kitapBec(k))}${k.etk.length ? ' · etkinlik ' + k.etk.join(', ') : ''} <button class="mini-btn" data-kitapac="${S}|dk|${k.bas}|${k.son}">📖 Kitap</button>${k.ok ? ` <button class="mini-btn" data-kitapac="${S}|ok|${k.bas}|${k.son}">👩‍🏫 Kılavuz</button>` : ''}</td></tr>${(x => x ? `<tr><th>Kitaba destek</th><td colspan="3"><b>${esc(x.ad)}</b> <small>(${esc(x.yontem)})</small><ol>${x.adim.map(a => `<li>${esc(a)}</li>`).join('')}</ol></td></tr>` : '')(window.DESTEK && DESTEK.oner(S, k, un, 1)[0])}` : '')(O.kitap(S, hi, d))}
       <tr><th>Hedef kelimeler</th><td colspan="3">${un.kelimeler.slice(...p.a.kelime).map(k => `${k.e} ${esc(k.en)}`).join(' · ')}</td></tr>
       <tr><th>Dil kalıbı</th><td colspan="3">${esc(un.cumle.k)} — <i>${esc(un.cumle.o[0])}</i></td></tr>
       <tr><th>Araç-gereç</th><td colspan="3">Akıllı tahta (Öğretmenler Odası · English), ders kitabı, A4 etkinlik kâğıdı, öğrenci uygulaması</td></tr>

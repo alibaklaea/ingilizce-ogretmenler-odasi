@@ -26,7 +26,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   ok(il34, 'sayfa 34 → ders eşlemesi yanlış');
   ok(await p.evaluate(() => /📖 Kitap s\. \d+/.test(document.querySelector('.ders-kart').innerText)), 'derslerim kartında kitap sayfası yok');
   await p.evaluate(() => location.hash = 'hafta/9'); await bekle(300);
-  ok(await p.evaluate(() => { const a = document.querySelector('.kitap-k a[href*="ingilizce3dk.pdf#page="]'), b = document.querySelector('.kitap-k a[href*="ingilizce3ok.pdf#page="]'); return !!(a && b); }), 'haftalık planda kitap/kılavuz bağlantısı yok');
+  ok(await p.evaluate(() => { const a = document.querySelector('.kitap-k [data-kitapac^="3|dk|"]'), b = document.querySelector('.kitap-k [data-kitapac^="3|ok|"]'); return !!(a && b); }), 'haftalık planda kitap/kılavuz bağlantısı yok');
   await p.evaluate(() => location.hash = 'gunluk/9/0'); await bekle(300);
   ok(await p.evaluate(() => document.querySelector('#gunluk-govde').innerText.includes('Ders kitabı')), 'günlük planda ders kitabı satırı yok');
   await p.evaluate(() => location.hash = 'yillik'); await bekle(300);
@@ -42,7 +42,7 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   ok(await pop.evaluate(() => !!document.querySelector('#sahne-kok .ders-sahne')), 'öğrenci ekranı eşlenmedi');
   ok(await pop.evaluate(() => !document.querySelector('.ders-panel') && !document.querySelector('.ust') || getComputedStyle(document.querySelector('.ust')).display === 'none'), 'öğrenci ekranında öğretmen öğeleri görünüyor');
   await p.click('[data-git="2"]'); await bekle(400);
-  ok(await p.evaluate(() => !!document.querySelector('.ders-panel a[href*="ingilizce3ok.pdf#page="]')), 'kitap aşamasında kılavuz bağlantısı yok');
+  ok(await p.evaluate(() => !!document.querySelector('.ders-panel [data-kitapac^="3|ok|"]')), 'kitap aşamasında kılavuz bağlantısı yok');
   ok(await pop.evaluate(() => /Page \d+/.test(document.body.innerText)), 'öğrenci ekranında kitap sayfası yok');
   await p.click('[data-git="0"]'); await bekle(300);
   for (let i = 1; i < n; i++) {
