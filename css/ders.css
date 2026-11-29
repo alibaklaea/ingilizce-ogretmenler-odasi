@@ -442,3 +442,5 @@ body.baski-sb #baski .ogretmen .cvp, body.baski-sb #baski .ogretmen .dogru::afte
 .sm-yon { font-weight: 700; } .sm-kalip { font-style: italic; color: #475569; }
 .sm-kagit { font-size: 12pt; } .sm-kagit .sm-izgara { font-size: 30pt; } .sm-anahtar { color: #c00000; font-family: Caveat, cursive; font-size: 16pt; }
 .sm-tahta .sm-cevap { color: #c00000; font-family: Caveat, cursive; font-size: 1.2em; }
+
+.yz-model { display: flex; gap: 6px; } .yz-model input { flex: 1; }

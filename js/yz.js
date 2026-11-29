@@ -12,7 +12,7 @@
   const SAG = {
     claude: { ad: 'Claude (Anthropic)', model: 'claude-opus-5-5', modeller: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'], anahtar: 'sk-ant-…', link: 'https://console.anthropic.com/settings/keys' },
     openai: { ad: 'OpenAI (ChatGPT)', model: '', modeller: [], anahtar: 'sk-…', link: 'https://platform.openai.com/api-keys', url: 'https://api.openai.com/v1' },
-    gemini: { ad: 'Google Gemini', model: '', modeller: [], anahtar: 'AIza…', link: 'https://aistudio.google.com/apikey' },
+    gemini: { ad: 'Google Gemini', model: 'gemini-flash-latest', modeller: ['gemini-flash-latest', 'gemini-pro-latest', 'gemini-flash-lite-latest'], anahtar: 'AIza…', link: 'https://aistudio.google.com/apikey' },
     uyumlu: { ad: 'OpenAI uyumlu (OpenRouter, Groq, Ollama, LM Studio…)', model: '', modeller: [], anahtar: 'gerekmiyorsa boş bırakın', link: '', url: 'http://localhost:11434/v1' }
   };
   const ayar = () => Object.assign({ sag: 'claude', model: '', anahtar: '', url: '', adGizle: true }, O.oku('yz', {}));
@@ -63,17 +63,21 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
         try { const t = parca(JSON.parse(v)); if (t) { tam += t; onDelta(t, tam); } } catch (e) { } } }
     return tam;
   }
+  // sunucunun kendi açıklaması her zaman gösterilir (model kapatıldı, kota, yanlış parametre…)
+  function sunucuMesaji(ek) { if (!ek) return ''; try { const j = JSON.parse(ek), e = Array.isArray(j) ? j[0] && j[0].error : j.error; return (e && (e.message || e)) || ek; } catch (x) { return String(ek); } }
   function hataMetni(kod, ek) {
-    if (kod === 401 || kod === 403) return 'Anahtar kabul edilmedi (401/403). Ayarlardaki anahtarı kontrol edin.';
-    if (kod === 429) return 'Kullanım sınırı ya da kota doldu (429). Biraz bekleyin veya hesabınızdaki krediyi kontrol edin.';
-    if (kod === 404) return 'Model ya da adres bulunamadı (404). Model adını kontrol edin.';
-    return 'Servis hata verdi' + (kod ? ` (${kod})` : '') + (ek ? ': ' + String(ek).slice(0, 200) : '.');
+    const m = sunucuMesaji(ek), ay = m ? ' — Servisin açıklaması: ' + String(m).slice(0, 300) : '';
+    if (kod === 401 || kod === 403) return 'Anahtar kabul edilmedi (' + kod + '). Ayarlardaki anahtarı kontrol edin.' + ay;
+    if (kod === 429) return 'Kullanım sınırı ya da kota doldu (429). Biraz bekleyin veya hesabınızdaki krediyi/kotayı kontrol edin.' + ay;
+    if (kod === 503 || kod === 529 || kod === 500) return 'Servis şu an çok yoğun (' + kod + '). Bu sizin hatanız değil; bir iki dakika sonra yeniden deneyin ya da ⚙️ Bağlantı\'dan başka bir model seçin.' + ay;
+    if (kod === 404) return 'Model ya da adres bulunamadı (404). ⚙️ Bağlantı → "Modelleri getir" ile güncel bir model seçin.' + ay;
+    return 'Servis hata verdi' + (kod ? ` (${kod})` : '') + '.' + ay;
   }
   let anthropicSinif = null;
-  async function claudeCagir(a, istem, onDelta, sinyal) {
+  async function claudeCagir(a, istem, onDelta, sinyal, yedeksiz) {
     if (!anthropicSinif) anthropicSinif = (await import(SDK)).default;
     const client = new anthropicSinif({ apiKey: a.anahtar, dangerouslyAllowBrowser: true, maxRetries: 1 });
-    const model = a.model || SAG.claude.model, yedekli = /opus-5-5|sonnet-5-5/.test(model);
+    const model = a.model || SAG.claude.model, yedekli = !yedeksiz && /opus-5-5|sonnet-5-5/.test(model);
     const p = { model, max_tokens: 16000, system: SISTEM, messages: [{ role: 'user', content: istem }] };
     if (/opus-5-5|haiku-5-5/.test(model)) p.output_config = { effort: 'medium' };
     if (yedekli) { p.betas = ['server-side-fallback-2026-07-01']; p.fallbacks = 'default'; }
@@ -84,7 +88,11 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
       const m = await stream.finalMessage();
       if (m.stop_reason === 'refusal') throw new Error('Model bu isteği yanıtlamadı (güvenlik reddi). İsteği farklı biçimde yazmayı deneyin.');
       if (m.stop_reason === 'max_tokens') tam += '\n\n_(Yanıt uzunluk sınırında kesildi.)_';
-    } catch (e) { if (e.name === 'AbortError' || sinyal.aborted) throw e; throw new Error(e.status ? hataMetni(e.status, e.error && e.error.error && e.error.error.message) : e.message); }
+    } catch (e) { if (e.name === 'AbortError' || sinyal.aborted) throw e;
+      const msj = e.error && e.error.error && e.error.error.message;
+      // hesap yedek model (fallbacks) özelliğini kabul etmezse aynı isteği onsuz tekrarla
+      if (yedekli && !tam && e.status === 400 && /fallback|beta/i.test(msj || '')) return claudeCagir(a, istem, onDelta, sinyal, true);
+      throw new Error(e.status ? hataMetni(e.status, msj && JSON.stringify({ error: { message: msj } })) : e.message); }
     return tam;
   }
   async function openaiCagir(a, istem, onDelta, sinyal) {
@@ -95,20 +103,51 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
     if (!c.ok) throw new Error(hataMetni(c.status, await c.text().catch(() => '')));
     return sseOku(c, j => j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content, onDelta);
   }
+  // Gemini: model kapatılmışsa (404) önerilen modele, aşırı yoğunsa (503/500) sıradaki modele kendiliğinden geçer
   async function geminiCagir(a, istem, onDelta, sinyal) {
-    const u = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(a.model)}:streamGenerateContent?alt=sse`;
-    const c = await fetch(u, { method: 'POST', signal: sinyal, headers: { 'content-type': 'application/json', 'x-goog-api-key': a.anahtar },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: SISTEM }] }, contents: [{ role: 'user', parts: [{ text: istem }] }] }) });
-    if (!c.ok) throw new Error(hataMetni(c.status, await c.text().catch(() => '')));
-    return sseOku(c, j => { const p = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts; return p ? p.map(x => x.text || '').join('') : ''; }, onDelta);
+    const sira = [a.model || SAG.gemini.model, 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-pro-latest'], denendi = new Set(); let son = null;
+    while (sira.length) {
+      const model = sira.shift(); if (denendi.has(model)) continue; denendi.add(model);
+      // yanıt başlığı 20 sn içinde gelmezse (model takıldıysa) bu denemeyi bırak, sıradaki modele geç
+      const ak = new AbortController(), dur = () => ak.abort(); sinyal.addEventListener('abort', dur); const zaman = setTimeout(() => { ak.zaman = 1; ak.abort(); }, 20000);
+      let c;
+      try { c = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, { method: 'POST', signal: ak.signal,
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': a.anahtar },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: SISTEM }] }, contents: [{ role: 'user', parts: [{ text: istem }] }] }) }); }
+      catch (e) { clearTimeout(zaman); if (ak.zaman && !sinyal.aborted) { son = { kod: 504, govde: JSON.stringify({ error: { message: model + ' 20 saniyede yanıt vermedi.' } }) }; continue; } throw e; }
+      clearTimeout(zaman);
+      if (c.ok) {
+        if (model !== (a.model || SAG.gemini.model)) ayarYaz(Object.assign(ayar(), { model })); // çalışan modeli kaydet; bir dahaki istek beklemeden ona gider
+        return sseOku(c, j => { const p = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts; return p ? p.map(x => x.text || '').join('') : ''; }, onDelta);
+      }
+      const govde = await c.text().catch(() => ''); son = { kod: c.status, govde };
+      if (c.status === 404) { const m = sunucuMesaji(govde).match(/use models\/([\w.-]+)/); if (m) sira.unshift(m[1]); continue; }
+      if (c.status === 503 || c.status === 500 || c.status === 504) continue;
+      break;
+    }
+    throw new Error(hataMetni(son.kod, son.govde));
   }
   function cagir(istem, onDelta, sinyal) {
     const a = ayar(); if (!hazir(a)) return Promise.reject(new Error('Önce yapay zekâ bağlantısını kurun (⚙️ Bağlantı).'));
     const f = a.sag === 'claude' ? claudeCagir : a.sag === 'gemini' ? geminiCagir : openaiCagir;
     return f(a, istem, onDelta || (() => {}), sinyal || new AbortController().signal).catch(e => {
       if (e.name === 'AbortError') throw e;
-      if (e instanceof TypeError) throw new Error('Servise ulaşılamadı. İnternet bağlantısını, adresi ya da (Ollama için) OLLAMA_ORIGINS ayarını kontrol edin.');
+      if (e instanceof TypeError) throw new Error(a.sag === 'openai' ? 'OpenAI isteği reddetti ya da servise ulaşılamadı. En sık sebep: anahtar hatalı, hesapta kredi yok ya da model adı yanlış (OpenAI bu durumda ayrıntıyı tarayıcıya göstermiyor). "Modelleri getir" ile anahtarı deneyin.'
+        : a.sag === 'uyumlu' ? 'Servise ulaşılamadı. Adresi kontrol edin; Ollama için OLLAMA_ORIGINS=* ayarı gerekir.' : 'Servise ulaşılamadı. İnternet bağlantısını kontrol edin.');
       throw e; });
+  }
+
+  async function modelleriGetir(a) {
+    if (a.sag === 'claude') { if (!anthropicSinif) anthropicSinif = (await import(SDK)).default;
+      const c = new anthropicSinif({ apiKey: a.anahtar, dangerouslyAllowBrowser: true, maxRetries: 0 }), l = [];
+      try { for await (const m of c.models.list()) l.push(m.id); } catch (e) { throw new Error(e.status ? hataMetni(e.status, e.error && e.error.error && JSON.stringify({ error: { message: e.error.error.message } })) : 'Servise ulaşılamadı.'); }
+      return l; }
+    if (a.sag === 'gemini') { const c = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': a.anahtar } });
+      if (!c.ok) throw new Error(hataMetni(c.status, await c.text().catch(() => '')));
+      const j = await c.json(); return (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/.test(m.name) && !/tts|image|banana|robotics|computer|transcribe|omni/.test(m.name)).map(m => m.name.replace('models/', '')); }
+    const taban = (a.url || SAG[a.sag].url || '').replace(/\/+$/, ''), c = await fetch(taban + '/models', { headers: a.anahtar ? { authorization: 'Bearer ' + a.anahtar } : {} });
+    if (!c.ok) throw new Error(hataMetni(c.status, await c.text().catch(() => '')));
+    const j = await c.json(); return (j.data || j.models || []).map(m => m.id || m.name).filter(Boolean);
   }
 
   /* ---------- Markdown → HTML (güvenli: önce kaçış) ---------- */
@@ -181,7 +220,7 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
       d.innerHTML = `<form class="kart-kutu yz-ayar"><h2>⚙️ Yapay zekâ bağlantısı</h2>
         <label>Sağlayıcı <select name="sag">${Object.entries(SAG).map(([k, v]) => `<option value="${k}" ${k === a.sag ? 'selected' : ''}>${v.ad}</option>`).join('')}</select></label>
         ${a.sag === 'uyumlu' || a.sag === 'openai' ? `<label>Adres (base URL) <input name="url" value="${esc(a.url || s.url)}"></label>` : ''}
-        <label>Model <input name="model" list="yz-modeller" value="${esc(a.model || s.model)}" placeholder="${a.sag === 'claude' ? '' : 'sağlayıcınızın model adı'}" ${a.sag === 'claude' ? '' : 'required'}></label><datalist id="yz-modeller">${s.modeller.map(m => `<option value="${m}">`).join('')}</datalist>
+        <label>Model <span class="yz-model"><input name="model" list="yz-modeller" value="${esc(a.model || s.model)}" placeholder="${a.sag === 'claude' ? '' : 'sağlayıcınızın model adı'}" ${a.sag === 'claude' ? '' : 'required'}><button class="btn" type="button" data-modeller>📋 Modelleri getir</button></span></label><datalist id="yz-modeller">${s.modeller.map(m => `<option value="${m}">`).join('')}</datalist>
         <label>API anahtarı <input name="anahtar" type="password" autocomplete="off" value="${esc(a.anahtar)}" placeholder="${s.anahtar}"></label>
         ${s.link ? `<p class="soluk yz-kucuk">Anahtar almak için: <a href="${s.link}" target="_blank" rel="noopener">${s.link.replace('https://', '')}</a></p>` : ''}
         <label class="cip"><input type="checkbox" name="adGizle" ${a.adGizle ? 'checked' : ''}> Öğrenci adlarını gönderme (önerilir)</label>
@@ -192,6 +231,12 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
       f.onsubmit = e => { e.preventDefault(); oku(); ayarYaz(a); d.remove(); U.ciz(); };
       f.querySelector('[data-kapat]').onclick = () => d.remove();
       f.querySelector('[data-sil]').onclick = () => { a.anahtar = ''; ayarYaz(Object.assign(ayar(), { anahtar: '' })); ciz(); };
+      f.querySelector('[data-modeller]').onclick = async () => { oku(); const t = d.querySelector('#yz-test'); t.textContent = '⏳ Modeller getiriliyor…'; t.className = 'yz-kucuk';
+        try { const l = await modelleriGetir(a); if (!l.length) throw new Error('Liste boş geldi.');
+          d.querySelector('#yz-modeller').innerHTML = l.map(m => `<option value="${esc(m)}">`).join('');
+          if (!l.includes(f.model.value)) f.model.value = l.find(m => /flash-latest|opus|mini/.test(m)) || l[0];
+          t.textContent = `✅ Anahtar geçerli, ${l.length} model bulundu. Model kutusuna tıklayıp listeden seçebilirsiniz.`; t.className = 'yz-kucuk yz-ok'; }
+        catch (e) { t.textContent = '❌ ' + e.message; t.className = 'yz-kucuk yz-hata'; } };
       f.querySelector('[data-dene]').onclick = async () => { oku(); ayarYaz(a); const t = d.querySelector('#yz-test'); t.textContent = '⏳ Deneniyor…'; t.className = 'yz-kucuk';
         try { const c = await cagir('Reply with exactly: Merhaba öğretmenim! 👋'); t.textContent = '✅ Bağlandı: ' + c.trim().slice(0, 80); t.className = 'yz-kucuk yz-ok'; }
         catch (e) { t.textContent = '❌ ' + e.message; t.className = 'yz-kucuk yz-hata'; } };
