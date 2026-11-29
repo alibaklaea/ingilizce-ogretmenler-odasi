@@ -403,7 +403,7 @@
     sayfa().innerHTML = f(...arg); haftaBar(ad); bagla(ad); if (EK[ad]) EK[ad](...arg); window.scrollTo(0, 0);
   }
   function haftaBar(ad) {
-    const el = $('#hafta-bar'); if (!el) return; el.style.top = $('.ust').offsetHeight + 'px'; const gizli = ['oyna', 'analiz', 'ayarlar', 'siniflar', 'raporlar', 'derslerim', 'ders', 'sahne', 'odevler', 'seviye'].includes(ad); el.hidden = gizli; if (gizli) return;
+    const el = $('#hafta-bar'); if (!el) return; el.style.top = $('.ust').offsetHeight + 'px'; const gizli = ['oyna', 'analiz', 'ayarlar', 'siniflar', 'raporlar', 'derslerim', 'ders', 'sahne', 'odevler', 'seviye', 'hazirlik'].includes(ad); el.hidden = gizli; if (gizli) return;
     const hs = O.haftalar(S), hi = HS(), bu = O.buHafta(S), w = hs[hi];
     el.innerHTML = `<button class="btn" data-hb="-1" ${hi === 0 ? 'disabled' : ''}>◀</button>
       <select data-hbsec>${hs.map((x, i) => `<option value="${i}" ${i === hi ? 'selected' : ''}>${x.no}. hafta · ${esc(x.tarih)} · ${x.u == null ? esc(OZEL(x.tema)) : esc(temaAdi(S, x.u))}${i === bu ? '  (bu hafta)' : ''}</option>`).join('')}</select>

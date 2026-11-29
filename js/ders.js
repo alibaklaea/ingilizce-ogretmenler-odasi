@@ -158,7 +158,7 @@
     return `<div class="ders-kart"><div class="dk-sol"><span class="dk-saat">${dno}. ders</span><b class="dk-sinif">${esc(c.ad)}</b></div>
       <div class="dk-orta"><b>${esc(un.ad)}</b> · ${h.no}. hafta · ${p.d + 1}/${H}. ders · ${a.ikon} ${a.ad}<br>
         <span class="soluk">${(k => k ? `📖 Kitap ${O.kitapMetin(k)} (${esc(O.kitapBec(k))}) · ` : c.sayfa ? `📖 s. ${esc(c.sayfa)} · ` : '')(O.kitap(c.sinif, p.hi, p.d))}${un.kelimeler.slice(...a.kelime).map(k => k.e).join(' ')} · ${esc(un.cumle.k)}${p.durum === 'yarim' ? ' · ⏸ yarım kalmıştı' : p.durum === 'tekrar' ? ' · 🔁 tekrar edilecek' : ''}</span></div>
-      <div class="dk-sag"><a class="btn ana" href="#ders/${c.kod}">▶ Dersi Başlat</a><button class="btn" data-paket="${c.kod}">🖨 Yazdırılacaklar</button><a class="btn" href="#odevler/yeni/${c.kod}">📌 Ödev</a>
+      <div class="dk-sag"><a class="btn ana" href="#ders/${c.kod}">▶ Dersi Başlat</a><a class="btn" href="#hazirlik/${c.kod}">📋 Hazırlık</a><button class="btn" data-paket="${c.kod}">🖨 Yazdırılacaklar</button><a class="btn" href="#odevler/yeni/${c.kod}">📌 Ödev</a>
         ${c.zoom ? `<a class="btn zoom" target="_blank" rel="noopener" href="${esc(c.zoom)}">🎥 Zoom</a>` : ''}${c.teams ? `<a class="btn teams" target="_blank" rel="noopener" href="${esc(c.teams)}">🟣 Teams</a>` : ''}</div></div>`;
   }
   SAYFA.derslerim = () => {
@@ -167,7 +167,7 @@
     const bugunL = bg ? liste(bg) : [], yarinL = liste(yg);
     if (!cs.length) return `<div class="sayfa-bas"><div><h1>Derslerim</h1></div></div><div class="kart-kutu"><p>Önce <a href="#siniflar">Sınıflarım</a>'dan şubelerinizi ekleyin (ör. 3-A, 3-B). Sonra burada haftalık ders programınızı bir kez girersiniz.</p></div>`;
     return `<div class="sayfa-bas"><div><h1>Derslerim</h1><p class="soluk">Ders programınızı bir kez girin; her şube kendi hızında, kaldığı yerden devam eder.</p></div>
-      <div class="sag"><label class="satir">Baskı: <select data-baski><option value="renkli">Renkli</option><option value="sb" ${O.ayar('baski') === 'sb' ? 'selected' : ''}>Siyah-beyaz</option></select></label></div></div>
+      <div class="sag"><a class="btn ana" href="#hazirlik">📋 Ders öncesi hazırlık · 🔔 hatırlatma</a><label class="satir">Baskı: <select data-baski><option value="renkli">Renkli</option><option value="sb" ${O.ayar('baski') === 'sb' ? 'selected' : ''}>Siyah-beyaz</option></select></label></div></div>
       <div class="derslerim-gunler"><div class="kart-kutu"><h2>📍 Bugün ${bg ? '· ' + GUN[bg] : '(hafta sonu)'}</h2>${bugunL.join('') || '<p class="soluk">Bugün programda ders yok.</p>'}</div>
       <div class="kart-kutu"><h2>🌙 Yarın · ${GUN[yg]} <small class="soluk">(bir gece önceden hazırlık)</small></h2>${yarinL.join('') || '<p class="soluk">Programda ders yok.</p>'}</div></div>
       <div class="kart-kutu"><h2>🗓️ Haftalık ders programım</h2><p class="soluk">Her hücrede o saatte girdiğiniz şubeyi seçin.</p>
