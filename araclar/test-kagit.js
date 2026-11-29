@@ -48,6 +48,14 @@ const TURLER = ['etkinlik', 'kelimeCumle', 'yazili', 'tema'];
   ok(!!(await p.$('#coz-perde .coz-olcek .a4.tam')), 'tahtada çöz açılmadı');
   ok(await p.evaluate(() => !!document.fullscreenElement || true), 'tam ekran');
   ok(await p.evaluate(() => [...document.querySelectorAll('#coz-perde .cvp')].every(x => getComputedStyle(x).visibility === 'hidden')), 'açılışta cevaplar görünüyor');
+  // odak: soru büyüyerek öne gelir, cevap yazılır, dokununca yerine döner
+  await p.click('#coz-perde [data-soru="3"]'); await bekle(700);
+  ok(await p.evaluate(() => { const k = document.querySelector('#coz-perde .odak-kap'); const s = document.querySelector('#coz-perde .coz-olcek [data-soru="3"]').getBoundingClientRect(); return k && k.getBoundingClientRect().width > s.width * 2.5 && k.querySelector('[data-s="3"].acik'); }), 'odak: soru büyüyüp öne gelmedi');
+  await bekle(700); await p.screenshot({ path: path.join(CIKTI, 'kagit-odak.png') });
+  await p.click('#coz-perde .odak-kat', { position: { x: 20, y: 200 } }); await bekle(700);
+  ok(await p.evaluate(() => !document.querySelector('#coz-perde .odak-kap') && document.querySelector('#coz-perde .coz-olcek [data-s="3"]').classList.contains('acik')), 'odak: yerine dönüp cevabı kâğıtta bırakmadı');
+  await p.click('#coz-perde [data-soru="17"]'); await bekle(1500); await p.screenshot({ path: path.join(CIKTI, 'kagit-odak-sohbet.png') }); await p.keyboard.press('Escape'); await bekle(700);
+  await p.click('#coz-perde [data-z="sil"]'); await p.click('#coz-perde [data-z="odak"]'); await bekle(100); // sıralı testler için odak kapalı
   await p.click('#coz-perde [data-soru="3"]'); await bekle(150);
   ok(await p.evaluate(() => { const g = [...document.querySelectorAll('#coz-perde .cvp')].filter(x => getComputedStyle(x).visibility === 'visible'); return g.length === 1 && g[0].dataset.s === '3'; }), 'dokunulan soru dışında cevap açıldı ya da açılmadı');
   await p.click('#coz-perde [data-z="ileri"]'); await p.click('#coz-perde [data-z="ileri"]'); await bekle(150);

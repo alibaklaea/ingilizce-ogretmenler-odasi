@@ -25,7 +25,7 @@
     const cs = un.cumle.o.slice(1, 4).map((c, i) => ({ c, p: O.karistir(c.split(' '), t + c.length + i) }));
     const sh = un.sohbet.slice(0, 3);
     const N = g.length;
-    const cizgi = yer.map(p => { n; const x1 = p.x + .5, y1 = p.y + .5, x2 = p.x + p.dx * (p.w.length - 1) + .5, y2 = p.y + p.dy * (p.w.length - 1) + .5; return `<line class="cvp-cizgi" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; });
+    const cizgi = yer.map(p => { n; const x1 = p.x + .5, y1 = p.y + .5, x2 = p.x + p.dx * (p.w.length - 1) + .5, y2 = p.y + p.dy * (p.w.length - 1) + .5; return `<line class="cvp-cizgi" pathLength="1" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; });
     let ic = `<div class="blok"><h3>1. Match the pictures and the words. Write the letters.</h3>
       <ol class="k-esle">${es.map(k => soru(++n, `<span class="emo">${k.e}</span><span class="kutu">${cvp(n, 'abcdefgh'[harf.indexOf(k)])}</span>`)).join('')}</ol>
       <p class="k-banka">${harf.map((k, j) => `<b>${'abcdefgh'[j]})</b> ${esc(k.en)}`).join(' &nbsp; ')}</p></div>`;
@@ -87,15 +87,17 @@
   function coz(html, baslik) {
     const d = document.createElement('div'); d.innerHTML = html;
     const sayfalar = [...d.children].filter(x => x.matches('section.a4.tam:not(.cevap)')).map(x => x.outerHTML); if (!sayfalar.length) return;
-    kapat(); Z = { sayfalar, i: 0, acik: new Set(), mod: 'sayfa' };
+    kapat(); Z = { sayfalar, i: 0, acik: new Set(), mod: 'sayfa', odak: O.ayar('cozOdak', true), odakS: null, mesgul: false };
     const el = document.createElement('div'); el.id = 'coz-perde'; el.className = 'coz-perde';
     el.innerHTML = `<div class="coz-cubuk"><b>🖍️ ${esc(baslik || 'Tahtada çöz')}</b><span class="coz-ipucu">Bir soruya dokunun: cevabı kâğıdın üstünde belirir.</span>
       <div class="coz-dug"><button data-z="once" title="Önceki sayfa">◀</button><span class="coz-no"></span><button data-z="sonra" title="Sonraki sayfa">▶</button>
       <button data-z="geri" title="Son cevabı gizle">↶</button><button data-z="ileri" class="ana" title="Sıradaki cevap (Boşluk)">Sonraki cevap ▶</button>
-      <button data-z="hepsi">Tümü</button><button data-z="sil">Temizle</button><button data-z="mod" title="Tüm sayfa / genişliğe sığdır">↕↔</button><button data-z="tam" title="Tam ekran (F)">⛶</button><button data-z="kapat" title="Kapat (Esc)">✕</button></div></div><div class="coz-alan"><div class="coz-olcek"></div></div>`;
+      <button data-z="hepsi">Tümü</button><button data-z="sil">Temizle</button><button data-z="odak" class="odak-dug" title="Soru büyüyerek öne gelsin">🔍 Odak</button><button data-z="mod" title="Tüm sayfa / genişliğe sığdır">↕↔</button><button data-z="tam" title="Tam ekran (F)">⛶</button><button data-z="kapat" title="Kapat (Esc)">✕</button></div></div><div class="coz-alan"><div class="coz-olcek"></div></div>`;
     document.body.appendChild(el);
     el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => islem(b.dataset.z));
-    el.querySelector('.coz-alan').onclick = e => { const q = e.target.closest('[data-soru]'); if (!q) return; const s = q.dataset.soru; Z.acik.has(s) ? Z.acik.delete(s) : Z.acik.add(s); uygula(); };
+    el.querySelector('.coz-alan').onclick = e => { if (Z.odakS) return odakKapat(); const q = e.target.closest('[data-soru]'); if (!q) return; const s = q.dataset.soru;
+      if (Z.acik.has(s)) { Z.acik.delete(s); uygula(); } else odakAc(s); };
+    dugmeGuncelle();
     document.addEventListener('keydown', tus); window.addEventListener('resize', sigdir); ciz(); tamEkran(true);
   }
   // tarayıcı tam ekranı: menüler ve adres çubuğu gizlenir, kâğıt ekranı doldurur (tahtada)
@@ -104,7 +106,7 @@
     else if (!ac && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => { }); } catch (e) { } }
   const el_alan = () => document.querySelector('#coz-perde .coz-alan');
   const sorular = () => [...document.querySelectorAll('#coz-perde .coz-olcek [data-soru]')].map(x => x.dataset.soru);
-  function ciz() { const el = document.getElementById('coz-perde'); el.querySelector('.coz-olcek').innerHTML = Z.sayfalar[Z.i]; el.querySelector('.coz-no').textContent = `${Z.i + 1}/${Z.sayfalar.length}`; Z.acik = new Set(); uygula(); sigdir(); }
+  function ciz() { odakSil(); const el = document.getElementById('coz-perde'); el.querySelector('.coz-olcek').innerHTML = Z.sayfalar[Z.i]; el.querySelector('.coz-no').textContent = `${Z.i + 1}/${Z.sayfalar.length}`; Z.acik = new Set(); uygula(); sigdir(); }
   function uygula() { const k = document.querySelector('#coz-perde .coz-olcek'); if (!k) return;
     k.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('acik', Z.acik.has(x.dataset.s)));
     k.querySelectorAll('[data-soru]').forEach(x => x.classList.toggle('cozuldu', Z.acik.has(x.dataset.soru))); }
@@ -114,7 +116,10 @@
     s.style.transformOrigin = '0 0'; s.style.transform = `scale(${k})`; o.style.width = w * k + 'px'; o.style.height = h * k + 'px'; a.classList.toggle('kaydir', Z.mod === 'genislik'); }
   function islem(x) {
     if (!Z) return; const l = sorular();
-    if (x === 'ileri') { const s = l.find(q => !Z.acik.has(q)); if (s) Z.acik.add(s); else if (Z.i < Z.sayfalar.length - 1) { Z.i++; return ciz(); } }
+    if (x === 'ileri') { if (Z.mesgul) return; if (Z.odakS) return odakKapat().then(() => islem('ileri'));
+      const s = l.find(q => !Z.acik.has(q)); if (s) return odakAc(s); if (Z.i < Z.sayfalar.length - 1) { Z.i++; return ciz(); } }
+    if (x === 'odak') { Z.odak = !Z.odak; O.ayarYaz('cozOdak', Z.odak); return dugmeGuncelle(); }
+    if (Z.odakS && x !== 'kapat') { odakSil(); }
     if (x === 'geri') { const s = [...l].reverse().find(q => Z.acik.has(q)); if (s) Z.acik.delete(s); }
     if (x === 'hepsi') l.forEach(q => Z.acik.add(q));
     if (x === 'sil') Z.acik.clear();
@@ -125,7 +130,38 @@
     if (x === 'mod') { Z.mod = Z.mod === 'genislik' ? 'sayfa' : 'genislik'; el_alan().scrollTop = 0; return sigdir(); }
     uygula();
   }
-  const tus = e => { if (!Z) return; if (e.key === 'Escape') kapat(); else if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); islem('ileri'); } else if (e.key === 'ArrowUp' || e.key === 'Backspace') islem('geri'); else if (e.key === 'ArrowRight') islem('sonra'); else if (e.key === 'f' || e.key === 'F') islem('tam'); else if (e.key === 'ArrowLeft') islem('once'); };
+  const tus = e => { if (!Z) return; if (e.key === 'Escape') { if (Z.odakS) { e.preventDefault(); return odakKapat(); } kapat(); } else if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); islem('ileri'); } else if (e.key === 'ArrowUp' || e.key === 'Backspace') islem('geri'); else if (e.key === 'ArrowRight') islem('sonra'); else if (e.key === 'f' || e.key === 'F') islem('tam'); else if (e.key === 'ArrowLeft') islem('once'); };
+  /* ---------- ODAK: soru büyüyerek öne gelir, cevap kırmızı kalemle yazılır, yerine döner ---------- */
+  const azHareket = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bekle = ms => new Promise(r => setTimeout(r, ms));
+  function dugmeGuncelle() { const b = document.querySelector('#coz-perde .odak-dug'); if (b) { b.classList.toggle('acik', !!Z.odak); b.textContent = Z.odak ? '🔍 Odak: açık' : '🔍 Odak: kapalı'; } }
+  function konum(q, w) { const r = q.getBoundingClientRect(); return { x: r.left, y: r.top, k: r.width / w }; }
+  async function odakAc(s) {
+    const q = document.querySelector(`#coz-perde .coz-olcek [data-soru="${s}"]`); if (!q) return;
+    if (!Z.odak) { Z.acik.add(s); return uygula(); }
+    Z.mesgul = true; Z.odakS = s;
+    const perde = document.getElementById('coz-perde'), w = q.offsetWidth, h = q.offsetHeight, bas = konum(q, w);
+    const kat = document.createElement('div'); kat.className = 'odak-kat'; perde.appendChild(kat);
+    const kap = document.createElement('section'); kap.className = 'a4 tam odak-kap';
+    const ebeveyn = q.parentElement.cloneNode(false); if (ebeveyn.tagName === 'OL') ebeveyn.start = [...q.parentElement.children].indexOf(q) + 1;
+    const kopya = q.cloneNode(true); kopya.querySelectorAll('[data-s]').forEach(x => x.classList.remove('acik')); ebeveyn.appendChild(kopya); kap.appendChild(ebeveyn);
+    kap.style.width = w + 'px'; perde.appendChild(kap); q.classList.add('odakta'); kat.onclick = kap.onclick = () => odakKapat();
+    const k = Math.min(innerWidth * 0.86 / w, innerHeight * 0.6 / Math.max(h, 1), 4.2), hedef = { x: (innerWidth - w * k) / 2, y: (innerHeight - kap.offsetHeight * k) / 2 + 24, k };
+    const tr = p => `translate(${p.x}px, ${p.y}px) scale(${p.k})`;
+    Z.odakEl = { kap, kat, q, bas, hedef, tr };
+    if (azHareket()) { kap.style.transform = tr(hedef); kat.style.opacity = 1; }
+    else { kap.animate([{ transform: tr(bas) }, { transform: tr(hedef) }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }); kat.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'forwards' }); await bekle(520); }
+    kap.style.transform = tr(hedef);
+    kopya.querySelectorAll(`[data-s="${s}"]`).forEach(x => x.classList.add('acik', 'yaz'));
+    await bekle(azHareket() ? 0 : 900); Z.mesgul = false;
+  }
+  async function odakKapat() {
+    const o = Z.odakEl; if (!o || Z.mesgul) return; Z.mesgul = true; const s = Z.odakS, son = konum(o.q, o.q.offsetWidth);
+    if (!azHareket()) { o.kap.animate([{ transform: o.tr(o.hedef) }, { transform: o.tr(son) }], { duration: 420, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); o.kat.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' }); await bekle(430); }
+    Z.acik.add(s); uygula(); odakSil(); Z.mesgul = false;
+  }
+  function odakSil() { const o = Z && Z.odakEl; if (!o) return; o.q.classList.remove('odakta'); o.kap.remove(); o.kat.remove(); Z.odakEl = null; Z.odakS = null; }
+
   function kapat() { const el = document.getElementById('coz-perde'); if (el) { if (document.fullscreenElement === el) tamEkran(false); el.remove(); } Z = null; document.removeEventListener('keydown', tus); window.removeEventListener('resize', sigdir); }
   window.addEventListener('hashchange', kapat);
   document.addEventListener('fullscreenchange', () => setTimeout(sigdir, 120)); // Esc ile tam ekrandan çıkınca ölçek yenilensin
