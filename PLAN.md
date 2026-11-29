@@ -114,3 +114,10 @@ Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa e�
 - "haftaya girince kitabı bulamadım" → kitapSerit(hi): Bu Hafta ve Haftalık Plan'ın en üstünde her dersin kitap düğmesi + kılavuz + çalışma kitabı + Çıktılar.
 - "ders öncesi hazırlık, 8 saat önce bildirim" → js/hazirlik.js (#hazirlik/KOD): her ders için işaretlenebilir liste (konu, kitap, yazdır+kopya, kitaba destek, araçlar, online, ödev, akış). Bildirim: (1) .ics takvim, VALARM -PT8H (ayar hazirlikSaat), haftalık tekrar, yıl sonuna kadar; (2) uygulama açıkken Notification + alt şerit, 5 dk'da bir. Zil saatleri ayarı (varsayılan 08:30, 40+10, 5. dersten sonra 40 dk öğle). Web uygulaması kapalıyken kendi bildirim gönderemez → APK çıkınca yerel alarm (Ders Defteri'ndeki Alarm.java gibi).
 - Test: test-cikti.js (18), test-hazirlik.js (17).
+
+## Tam sayfa kâğıt + kırmızı kalem öğretmen kopyası + tahtada çöz (29 Kasım 2026)
+- Kullanıcı: "etkinlik kâğıdı tam sayfa; cevap anahtarı arkasından kitap gibi, kırmızı kalemle; dokundukça soru soru; tam ekran".
+- js/kagit.js (KAGIT): etkinlik (6 bölüm: eşleştir, kelime avı, look&write, sırala, sohbet, yaz), kelimeCumle, yazili, tema. Her biri: öğrenci sayfası (.a4.tam) + aynı sayfanın öğretmen kopyası (.a4.tam.cevap.ogretmen). Cevaplar yerinde: .cvp (Caveat el yazısı, #d40000), .dogru (elle çizilmiş daire), kelime avı SVG çizgisi; data-soru / data-s.
+- Çıktılar: "🖍️ Tahtada çöz" (KAGIT.coz): tarayıcı tam ekranı, soruya dokun → cevabı belirir, Sonraki cevap / geri / tümü / temizle, ↕↔ sayfa-genişlik, klavye (Boşluk, oklar, F). "Kitap gibi" baskı = öğrenci sayfası → çözümlü sayfa.
+- Sığma: 58 ünite × 4 tür = 232 kâğıt gerçek PDF ile tek A4 (test-kagit.js; hızlı mod: node araclar/test-kagit.js test-cikti hizli). Not: stil.css'te oyun için .cizgi var → kâğıtta .ycz kullan.
+- app.js kagitHTML artık KAGIT.etkinlik'e yönlenir (Derslerim yazdırma paketi de).

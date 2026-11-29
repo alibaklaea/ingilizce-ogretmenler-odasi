@@ -78,7 +78,7 @@ let gecti = 0, kaldi = 0; const ok = (k, m) => { if (k) gecti++; else { kaldi++;
   }
   const tahtaSonuc = await p.evaluate(() => JSON.parse(localStorage.getItem('ing.sonuclar') || '[]').filter(r => r.tahta).length); ok(tahtaSonuc >= 2, 'tahta sonuçları kaydedilmedi: ' + tahtaSonuc);
   // A4 kâğıt + sınav kâğıdı HTML üretimi
-  for (const s of [2, 3, 4, 5, 6, 7, 8]) { const r = await p.evaluate(s => { let e = []; for (let u = 0; u < ORTAK.uniteSayisi(s); u++) { try { const h = UYGULAMA.kagitHTML(s, u, 5); if (!h.includes('Cevap anahtarı')) e.push(u); const t = UYGULAMA.sinavHTML(s, [u], 5); if (!t.includes('(W)')) e.push('s' + u); if (!UYGULAMA.konusmaHTML(s, [u]).includes('Puanlama')) e.push('k' + u); } catch (x) { e.push(u + ':' + x.message); } } return e; }, s); ok(!r.length, `${s}. sınıf kâğıt üretimi: ${r}`); }
+  for (const s of [2, 3, 4, 5, 6, 7, 8]) { const r = await p.evaluate(s => { let e = []; for (let u = 0; u < ORTAK.uniteSayisi(s); u++) { try { const h = UYGULAMA.kagitHTML(s, u, 5); if (!h.includes('Öğretmen kopyası')) e.push(u); const t = UYGULAMA.sinavHTML(s, [u], 5); if (!t.includes('(W)')) e.push('s' + u); if (!UYGULAMA.konusmaHTML(s, [u]).includes('Puanlama')) e.push('k' + u); } catch (x) { e.push(u + ':' + x.message); } } return e; }, s); ok(!r.length, `${s}. sınıf kâğıt üretimi: ${r}`); }
   await p.evaluate(() => { document.querySelector('#baski').innerHTML = UYGULAMA.kagitHTML(7, 1, 5); });
   await p.emulateMedia({ media: 'print' }); await p.pdf({ path: path.join(CIKTI, 'ornek-kagit-7-sports.pdf'), format: 'A4' }).catch(() => { }); await p.emulateMedia({ media: 'screen' });
   await p.evaluate(() => location.hash = 'bugun'); await p.waitForTimeout(150); await p.screenshot({ path: path.join(CIKTI, 'bugun.png') });

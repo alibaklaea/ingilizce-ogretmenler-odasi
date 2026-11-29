@@ -31,16 +31,16 @@
 
   /* ---------- katalog ---------- */
   const KAT = [
-    { id: 'etkinlik', ad: 'Etkinlik kâğıdı', ikon: '📄', bec: 'Kelime · okuma · dil bilgisi · yazma', ne: 'Resim-kelime eşleştirme, kelime avı, cümle sıralama, sohbet tamamlama, kalıpla yazma.', uret: (s, u, t) => U.kagitHTML(s, u, t) },
-    { id: 'kelime', ad: 'Kelime ve cümle çalışması', ikon: '🔤', bec: 'Kelime · okuma · dil bilgisi', ne: 'Kelime bankalı boşluk doldurma, soru-cevap eşleştirme, harfleri karışık kelimeler.', uret: kelimeCumleHTML, yeni: true },
-    { id: 'yazili', ad: 'Yazılıya hazırlık', ikon: '📝', bec: 'Kelime · okuma · dil bilgisi · yazma', ne: 'Çoktan seçmeli kelime ve diyalog, cümle sıralama, yazma görevi; dereceli puanlama.', uret: (s, u, t) => U.sinavHTML(s, [u], t), min: 3 },
-    { id: 'tema', ad: 'Tema sonu değerlendirme', ikon: '📊', bec: 'Dinleme · okuma · yazma · konuşma', ne: 'Dört beceri; dinleme metni, rubrikler ve 100 puanlık anahtar. Puanlar Tema Değerlendirme sayfasında girilir.', uret: (s, u) => DEGERLENDIRME.kagit(s, u) + DEGERLENDIRME.anahtar(s, u).replace('<section class="a4 tema-d">', '<section class="a4 tema-d cevap">') },
+    { id: 'etkinlik', ad: 'Etkinlik kâğıdı', ikon: '📄', bec: 'Kelime · okuma · dil bilgisi · yazma', ne: 'Resim-kelime eşleştirme, kelime avı, cümle sıralama, sohbet tamamlama, kalıpla yazma.', uret: (s, u, t) => KAGIT.etkinlik(s, u, t), coz: 1 },
+    { id: 'kelime', ad: 'Kelime ve cümle çalışması', ikon: '🔤', bec: 'Kelime · okuma · dil bilgisi', ne: 'Kelime bankalı boşluk doldurma, soru-cevap eşleştirme, harfleri karışık kelimeler.', uret: (s, u, t) => KAGIT.kelimeCumle(s, u, t), coz: 1 },
+    { id: 'yazili', ad: 'Yazılıya hazırlık', ikon: '📝', bec: 'Kelime · okuma · dil bilgisi · yazma', ne: 'Çoktan seçmeli kelime ve diyalog, cümle sıralama, yazma görevi; dereceli puanlama.', uret: (s, u, t) => KAGIT.yazili(s, u, t), coz: 1 },
+    { id: 'tema', ad: 'Tema sonu değerlendirme', ikon: '📊', bec: 'Dinleme · okuma · yazma · konuşma', ne: 'Dört beceri; dinleme metni, rubrikler ve 100 puanlık anahtar. Puanlar Tema Değerlendirme sayfasında girilir.', uret: (s, u) => KAGIT.tema(s, u), coz: 1 },
     { id: 'konusma', ad: 'Konuşma kartları + puanlama formu', ikon: '🗣️', bec: 'Konuşma', ne: 'Kesilip kutudan çekilen soru kartları (örnek cevaplı), 4 ölçütlü puanlama ve şube formu.', uret: (s, u) => U.konusmaHTML(s, [u]).replace('<section class="a4"><header class="a4-ust"><b>Konuşma sınavı değerlendirme', '<section class="a4 cevap"><header class="a4-ust"><b>Konuşma sınavı değerlendirme') }
   ];
   const surum = () => O.ayar('ciktiSurum', 0);
   const tohum = (s, u) => s * 100 + u + surum() * 1000;
   const parcala = html => { const d = document.createElement('div'); d.innerHTML = html; const og = [...d.children].filter(x => !x.classList.contains('cevap')), an = [...d.children].filter(x => x.classList.contains('cevap'));
-    return { ogr: og.map(x => x.outerHTML).join(''), cev: an.map(x => x.outerHTML).join(''), sayfa: og.length, csayfa: an.length }; };
+    return { ogr: og.map(x => x.outerHTML).join(''), cev: an.map(x => x.outerHTML).join(''), tum: html, sayfa: og.length, csayfa: an.length }; };
   function bas(html) { const sb = O.ayar('baski') === 'sb'; $('#baski').innerHTML = html; document.body.classList.toggle('baski-sb', sb); setTimeout(() => window.print(), 80); }
 
   SAYFA.cikti = (uArg, sec) => {
@@ -56,14 +56,15 @@
         <button class="btn" data-hepsi>🖨️ Bu ünitenin tüm öğrenci kâğıtları</button><button class="btn" data-hepsicev>🔑 Tüm cevap anahtarları</button>
         <button class="btn" data-yenisurum title="Karışık sıraları değiştirir (iki şube için farklı kâğıt)">🔀 Yeni versiyon (şu an ${String.fromCharCode(65 + surum() % 26)})</button></div></div>
       <div class="cik-on"><div class="cik-on-bas"><div><b>${secili.ikon} ${secili.ad}</b><p class="soluk">${secili.ne}</p></div>
-        <div class="satir"><button class="btn ana" data-cbas="ogr">🖨️ Öğrenci kâğıdı</button>${p.cev ? '<button class="btn" data-cbas="cev">🔑 Cevap anahtarı</button><button class="btn" data-cbas="ikisi">İkisi birlikte</button>' : ''}</div></div>
-        <div class="cikti-onizle ${O.ayar('baski') === 'sb' ? 'sb' : ''}">${p.ogr}${p.cev ? `<div class="cik-ayrac">🔑 Öğretmen sayfaları: cevap anahtarı ve puanlama</div>${p.cev}` : ''}</div></div></div>`;
+        <div class="satir">${secili.coz ? '<button class="btn ana" data-coz>🖍️ Tahtada çöz</button>' : ''}<button class="btn ${secili.coz ? '' : 'ana'}" data-cbas="ogr">🖨️ Öğrenci kâğıdı</button>${p.cev ? '<button class="btn" data-cbas="cev">🔴 Çözümlü öğretmen sayfası</button><button class="btn" data-cbas="ikisi">Kitap gibi: sayfa + çözümü</button>' : ''}</div></div>
+        <div class="cikti-onizle ${O.ayar('baski') === 'sb' ? 'sb' : ''}">${p.ogr}${p.cev ? `<div class="cik-ayrac">🔴 Öğretmen sayfaları: aynı sayfa, cevaplar kırmızı kalemle</div>${p.cev}` : ''}</div></div></div>`;
   };
   EK.cikti = (uArg, sec) => {
     const S = U.S(), us = $('[data-cunite]'), u = +us.value, id = sec || KAT[0].id, k = KAT.find(x => x.id === id) || KAT[0];
     us.onchange = () => location.hash = 'cikti/' + us.value + '/' + id;
     const bs = $('[data-baski]'); bs.onchange = () => { O.ayarYaz('baski', bs.value); $('.cikti-onizle').classList.toggle('sb', bs.value === 'sb'); };
-    $$('[data-cbas]').forEach(b => b.onclick = () => { const p = parcala(k.uret(S, u, tohum(S, u))); bas(b.dataset.cbas === 'ogr' ? p.ogr : b.dataset.cbas === 'cev' ? p.cev : p.ogr + p.cev); });
+    $$('[data-cbas]').forEach(b => b.onclick = () => { const p = parcala(k.uret(S, u, tohum(S, u))); bas(b.dataset.cbas === 'ogr' ? p.ogr : b.dataset.cbas === 'cev' ? p.cev : p.tum); });
+    const cz = $('[data-coz]'); if (cz) cz.onclick = () => KAGIT.coz(k.uret(S, u, tohum(S, u)), `${k.ad} · ${u + 1}. ünite`);
     $('[data-hepsi]').onclick = () => bas(KAT.map(x => parcala(x.uret(S, u, tohum(S, u))).ogr).join(''));
     $('[data-hepsicev]').onclick = () => bas(KAT.map(x => parcala(x.uret(S, u, tohum(S, u))).cev).join(''));
     $('[data-yenisurum]').onclick = () => { O.ayarYaz('ciktiSurum', surum() + 1); U.ciz(); };

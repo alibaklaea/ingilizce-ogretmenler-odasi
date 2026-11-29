@@ -77,31 +77,7 @@
   };
 
   /* ---------- A4 etkinlik kâğıdı (Claude) ---------- */
-  const kagitHTML = (s, u, tohum) => {
-    const un = O.unite(s, u), ks = un.kelimeler, ark = ARKADAS[s];
-    const es = O.karistir(ks.slice(0, 8), tohum + 1);
-    const { g: iz } = OYUN.izgaraUret(ks.map(k => k.en), 10, tohum + 3);
-    const cs = un.cumle.o.slice(1, 4).map(c => ({ c, p: O.karistir(c.split(' '), tohum + c.length) }));
-    const sh = un.sohbet.slice(0, 3);
-    return `<section class="a4"><header class="a4-ust"><div><b>English · ${s}. Sınıf</b> — ${esc(un.ad)}</div><div>Name: ____________ Class: ____ Date: ______</div></header>
-      <h3>1. Match the pictures and the words.</h3>
-      <div class="eslestir"><ol>${ks.slice(0, 8).map(k => `<li><span class="emo">${k.e}</span></li>`).join('')}</ol>
-        <ol type="a">${es.map(k => `<li>${esc(k.en)}</li>`).join('')}</ol></div>
-      <h3>2. Find the words.</h3>
-      <div class="a4-av"><table class="av-tablo">${iz.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>
-        <ul>${ks.filter(k => /^[a-z]{3,10}$/i.test(k.en.replace(/[^a-z]/gi, '')) && k.en.replace(/[^a-z]/gi, '').length <= 10).map(k => `<li>${k.e} ${esc(k.en)}</li>`).join('')}</ul></div>
-      <h3>3. Put the words in order.</h3>
-      <ol class="sirala">${cs.map(x => `<li><span class="karisik">${x.p.map(esc).join(' / ')}</span><span class="cizgi-alan"></span></li>`).join('')}</ol>
-      <h3>4. Chat with ${esc(ark.ad)} ${ark.simge}. Circle the best answer.</h3>
-      <ol class="sohbet-k">${sh.map(t => `<li><b>${esc(ark.ad)}:</b> ${esc(t[0])}<br>${O.karistir([t[1], t[2], t[3]], tohum + t[0].length).map((x, j) => `<span class="sec-k">${'abc'[j]}) ${esc(x)}</span>`).join(' ')}</li>`).join('')}</ol>
-      <h3>5. Write about you. Use the pattern: <i>${esc(un.cumle.k)}</i></h3>
-      <div class="yazi-alan"></div><div class="yazi-alan"></div><div class="yazi-alan"></div>
-      <footer class="a4-alt">✦ Claude tarafından hazırlanmış özgün etkinlik · Öğretmenler Odası · English</footer></section>
-      <section class="a4 cevap"><header class="a4-ust"><b>Cevap anahtarı</b> — ${s}. Sınıf · ${esc(un.ad)}</header>
-      <p><b>1.</b> ${ks.slice(0, 8).map((k, j) => `${j + 1}-${'abcdefgh'[es.indexOf(k)]}`).join(', ')}</p>
-      <p><b>3.</b> ${cs.map((x, j) => `${j + 1}) ${esc(x.c)}`).join('<br>')}</p>
-      <p><b>4.</b> ${sh.map((t, j) => `${j + 1}) ${esc(t[1])}`).join('<br>')}</p></section>`;
-  };
+  const kagitHTML = (s, u, tohum) => KAGIT.etkinlik(s, u, tohum); // js/kagit.js: tam sayfa + kırmızı kalemle çözülmüş öğretmen kopyası
   /* Yazılı / LGS hazırlık kâğıdı: kelime (V), dil kalıbı (G), okuma-diyalog (R), yazma (W) */
   const sinavHTML = (s, us, tohum) => {
     const uns = us.map(u => O.unite(s, u)); let no = 0; const soru = (x) => `<li class="sinav-s"><span class="no">${++no}</span>${x}</li>`;
