@@ -108,8 +108,11 @@
     if (!O.sesVar()) return; speechSynthesis.cancel(); dinlemeDur = false;
     const sat = st.satirlar; let i = bas || 0;
     const sonr = () => { if (dinlemeDur || i >= sat.length || (tek && i > bas)) { kanal && kanal.postMessage({ tip: 'calma', caliyor: false }); return; }
-      const [kim, metin] = sat[i++]; const u = new SpeechSynthesisUtterance(metin); u.lang = kim === ctx.ark.ad ? ctx.ark.ses : 'en-US'; u.rate = hiz; u.pitch = kim === ctx.ark.ad ? 1.05 : 1.35;
-      const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === u.lang) || speechSynthesis.getVoices().find(v => v.lang.startsWith('en')); if (v) u.voice = v;
+      const [kim, metin] = sat[i++];
+      if (window.MEDYA && MEDYA.cal(metin, () => setTimeout(sonr, 450))) return; // öğretmenin kaydettiği gerçek ses
+      const u = new SpeechSynthesisUtterance(metin); u.lang = kim === ctx.ark.ad ? ctx.ark.ses : 'en-US'; u.rate = hiz; u.pitch = kim === ctx.ark.ad ? 1.05 : 1.35;
+      const secilen = O.ayar(kim === ctx.ark.ad ? 'sesArk' : 'sesOgr'), sv = secilen && speechSynthesis.getVoices().find(v => v.name === secilen);
+      const v = sv || speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === u.lang) || speechSynthesis.getVoices().find(v => v.lang.startsWith('en')); if (v) { u.voice = v; if (sv) { u.lang = sv.lang; u.pitch = 1; } }
       u.onend = () => setTimeout(sonr, 450); speechSynthesis.speak(u); };
     kanal && kanal.postMessage({ tip: 'calma', caliyor: true }); sonr();
   }

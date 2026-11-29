@@ -73,12 +73,15 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
     if (kod === 404) return 'Model ya da adres bulunamadı (404). ⚙️ Bağlantı → "Modelleri getir" ile güncel bir model seçin.' + ay;
     return 'Servis hata verdi' + (kod ? ` (${kod})` : '') + '.' + ay;
   }
+  // istem: düz metin ya da { metin, resimler: [{ mime, b64 }], sistem } (el yazısı okuma gibi görsel işler için)
+  const coz = x => typeof x === 'string' ? { metin: x, resimler: [], sistem: SISTEM } : { metin: x.metin, resimler: x.resimler || [], sistem: x.sistem || SISTEM };
   let anthropicSinif = null;
   async function claudeCagir(a, istem, onDelta, sinyal, yedeksiz) {
     if (!anthropicSinif) anthropicSinif = (await import(SDK)).default;
     const client = new anthropicSinif({ apiKey: a.anahtar, dangerouslyAllowBrowser: true, maxRetries: 1 });
     const model = a.model || SAG.claude.model, yedekli = !yedeksiz && /opus-5-5|sonnet-5-5/.test(model);
-    const p = { model, max_tokens: 16000, system: SISTEM, messages: [{ role: 'user', content: istem }] };
+    const q = coz(istem), icerik = q.resimler.length ? q.resimler.map(r => ({ type: 'image', source: { type: 'base64', media_type: r.mime, data: r.b64 } })).concat([{ type: 'text', text: q.metin }]) : q.metin;
+    const p = { model, max_tokens: 16000, system: q.sistem, messages: [{ role: 'user', content: icerik }] };
     if (/opus-5-5|haiku-5-5/.test(model)) p.output_config = { effort: 'medium' };
     if (yedekli) { p.betas = ['server-side-fallback-2026-07-01']; p.fallbacks = 'default'; }
     const stream = (yedekli ? client.beta.messages : client.messages).stream(p, { signal: sinyal });
@@ -99,7 +102,8 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
     const taban = (a.url || SAG[a.sag].url || '').replace(/\/+$/, ''), bas = { 'content-type': 'application/json' };
     if (a.anahtar) bas.authorization = 'Bearer ' + a.anahtar;
     const c = await fetch(taban + '/chat/completions', { method: 'POST', headers: bas, signal: sinyal,
-      body: JSON.stringify({ model: a.model, stream: true, messages: [{ role: 'system', content: SISTEM }, { role: 'user', content: istem }] }) });
+      body: (() => { const q = coz(istem), icerik = q.resimler.length ? [{ type: 'text', text: q.metin }].concat(q.resimler.map(r => ({ type: 'image_url', image_url: { url: `data:${r.mime};base64,${r.b64}` } }))) : q.metin;
+        return JSON.stringify({ model: a.model, stream: true, messages: [{ role: 'system', content: q.sistem }, { role: 'user', content: icerik }] }); })() });
     if (!c.ok) throw new Error(hataMetni(c.status, await c.text().catch(() => '')));
     return sseOku(c, j => j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content, onDelta);
   }
@@ -113,7 +117,7 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
       let c;
       try { c = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, { method: 'POST', signal: ak.signal,
         headers: { 'content-type': 'application/json', 'x-goog-api-key': a.anahtar },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SISTEM }] }, contents: [{ role: 'user', parts: [{ text: istem }] }] }) }); }
+        body: (() => { const q = coz(istem); return JSON.stringify({ systemInstruction: { parts: [{ text: q.sistem }] }, contents: [{ role: 'user', parts: q.resimler.map(r => ({ inline_data: { mime_type: r.mime, data: r.b64 } })).concat([{ text: q.metin }]) }] }); })() }); }
       catch (e) { clearTimeout(zaman); if (ak.zaman && !sinyal.aborted) { son = { kod: 504, govde: JSON.stringify({ error: { message: model + ' 20 saniyede yanıt vermedi.' } }) }; continue; } throw e; }
       clearTimeout(zaman);
       if (c.ok) {
@@ -202,10 +206,10 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
         <div class="satir"><button class="btn ana" type="submit" ${hazir(a) ? '' : 'disabled title="Önce bağlantı kurun"'}>✨ Hazırla</button><button class="btn" type="button" data-istem>📋 İstemi kopyala</button></div>
         <p class="soluk yz-kucuk">Anahtar yoksa "İstemi kopyala"ya basıp ChatGPT, Claude ya da Gemini sohbetine yapıştırın. ${a.adGizle ? 'Öğrenci adları gönderilmez (takma ad / "the student").' : ''}</p></form></div>
       <div class="kart-kutu yz-sonuc" ${D.metin || D.calisiyor ? '' : 'hidden'}><div class="yz-sonuc-bas"><h2>3. Sonuç</h2><div class="satir">
-        <button class="btn" data-yzdur ${D.calisiyor ? '' : 'hidden'}>■ Durdur</button><button class="btn" data-yzkopya>📋 Kopyala</button><button class="btn" data-yzbas>🖨️ Yazdır</button><button class="btn" data-yztahta>⛶ Tahtada</button><button class="btn ana" data-yzkaydet>💾 Arşive kaydet</button></div></div>
+        <button class="btn" data-yzdur ${D.calisiyor ? '' : 'hidden'}>■ Durdur</button><button class="btn" data-yzkopya>📋 Kopyala</button><button class="btn" data-yzbas>🖨️ Yazdır</button><button class="btn" data-yztahta>⛶ Tahtada</button><button class="btn" data-yzatolye>🛠️ Düzenle</button><button class="btn ana" data-yzkaydet>💾 Arşive kaydet</button></div></div>
         <div id="yz-cikti" class="yz-cikti">${md(D.metin)}</div><p class="soluk yz-kucuk">⚠️ Yapay zekâ hata yapabilir: dil ve içeriği sınıfta kullanmadan önce kontrol edin.</p></div>
       <div class="kart-kutu"><h2>📁 Materyal arşivim <small class="soluk">(${ar.length})</small></h2>${ar.length ? `<table class="plan"><tbody>${ar.slice(0, 40).map(x => `<tr><td>${esc(x.ikon || '📄')} <b>${esc(x.baslik)}</b><br><small class="soluk">${esc(x.kisa || '')} · ${new Date(x.tarih).toLocaleDateString('tr-TR')} · ${esc(x.kim || '')}</small></td>
-        <td class="sag-hiza"><button class="mini-btn" data-arac="${x.id}">Aç</button> <button class="mini-btn" data-arbas="${x.id}">🖨️</button> <button class="mini-btn" data-arsil="${x.id}">🗑</button></td></tr>`).join('')}</tbody></table>` : '<p class="soluk">Kaydettiğiniz materyaller burada toplanır; bu cihazda saklanır.</p>'}</div>
+        <td class="sag-hiza"><button class="mini-btn" data-arac="${x.id}">Aç</button> <button class="mini-btn" data-aratolye="${x.id}" title="Atölyede düzenle">🛠️</button> <button class="mini-btn" data-arbas="${x.id}">🖨️</button> <button class="mini-btn" data-arsil="${x.id}">🗑</button></td></tr>`).join('')}</tbody></table>` : '<p class="soluk">Kaydettiğiniz materyaller burada toplanır; bu cihazda saklanır.</p>'}</div>
       <details class="kart-kutu" ${hazir(a) ? '' : 'open'}><summary><b>Kendi yapay zekâmı nasıl bağlarım?</b></summary>${rehber()}</details>`;
   };
   function rehber() {
@@ -270,10 +274,12 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
     if (q('[data-yzdur]')) q('[data-yzdur]').onclick = () => kontrol && kontrol.abort();
     if (q('[data-yzkopya]')) q('[data-yzkopya]').onclick = () => navigator.clipboard.writeText(D.metin).then(() => alert('Kopyalandı.'));
     if (q('[data-yzbas]')) q('[data-yzbas]').onclick = () => bas(baskiHTML(D.baslik || 'Materyal', D.metin, D.kim || ''));
+    if (q('[data-yzatolye]')) q('[data-yzatolye]').onclick = () => ATOLYE.ac({ baslik: D.baslik, metin: D.metin, kim: D.kim });
     if (q('[data-yztahta]')) q('[data-yztahta]').onclick = () => tahta(D.baslik, D.metin);
     if (q('[data-yzkaydet]')) q('[data-yzkaydet]').onclick = () => { if (!D.metin) return; arsivEkle({ id: 'm' + Date.now().toString(36), baslik: D.baslik, ikon: D.ikon, kisa: D.kisa, metin: D.metin, kim: D.kim, tarih: Date.now() }); U.ciz(); };
-    document.querySelectorAll('[data-arac]').forEach(b => b.onclick = () => { const x = arsiv().find(y => y.id === b.dataset.arac); Object.assign(D, { metin: x.metin, baslik: x.baslik, ikon: x.ikon, kisa: x.kisa, kim: x.kim }); U.ciz(); scrollTo(0, 0); });
-    document.querySelectorAll('[data-arbas]').forEach(b => b.onclick = () => { const x = arsiv().find(y => y.id === b.dataset.arbas); bas(baskiHTML(x.baslik, x.metin, x.kim || '')); });
+    document.querySelectorAll('[data-aratolye]').forEach(b => b.onclick = () => ATOLYE.ac(arsiv().find(y => y.id === b.dataset.aratolye)));
+    document.querySelectorAll('[data-arac]').forEach(b => b.onclick = () => { const x = arsiv().find(y => y.id === b.dataset.arac); if (x.html) return ATOLYE.ac(x); Object.assign(D, { metin: x.metin, baslik: x.baslik, ikon: x.ikon, kisa: x.kisa, kim: x.kim }); U.ciz(); scrollTo(0, 0); });
+    document.querySelectorAll('[data-arbas]').forEach(b => b.onclick = () => { const x = arsiv().find(y => y.id === b.dataset.arbas); bas(x.html ? ATOLYE.temizle(x.html) : baskiHTML(x.baslik, x.metin, x.kim || '')); });
     document.querySelectorAll('[data-arsil]').forEach(b => b.onclick = () => { if (confirm('Arşivden silinsin mi?')) { O.yaz('arsiv', arsiv().filter(y => y.id !== b.dataset.arsil)); U.ciz(); } });
   };
   function tahta(baslik, metin) {

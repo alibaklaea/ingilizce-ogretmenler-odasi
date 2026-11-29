@@ -39,3 +39,20 @@ Her destek, ünitenin kendi kelimeleri ve kalıbıyla doldurulur; kitap metni ku
 - Galler Hükümeti, etkili ikinci dil öğretimi kanıt taraması (2018): https://www.gov.wales/sites/default/files/statistics-and-research/2019-06/180607-effective-second-language-treaching-approaches-methods-en.pdf
 - Cambridge English, küçük yaşta değerlendirme: https://www.cambridgeenglish.org/Images/765396-assessment-for-young-learners-in-the-english-language-classroom.pdf
 - Aralıklı tekrar ve L2 kelime öğrenimi (Nakata vd.): https://www.cambridge.org/core/product/4D03D1F5169B719D90F14BBE474015F5
+
+## 4. Avrupa'daki çalışmalar ve uygulamaya yansıması (29.11.2026)
+| Avrupa çalışması | Ne söylüyor | Uygulamada nerede |
+|---|---|---|
+| **CEFR 2020 ek cilt** (Avrupa Konseyi) | Dört becerinin yanına *çevrimiçi etkileşim*, *aracılık (mediation)* ve *çok dillilik* ölçekleri; eylem odaklı yaklaşım (öğrenci dili bir görevi yapmak için kullanır). | Beceri Haritası: 8 ölçekte "yapabilirim" ifadeleri, sınıf içi aracılık görevleri; seviye testi, Öğrencilerim |
+| **Genç öğrenen derlemeleri 7–10 / 11–15** (Goodier & Szabo, 2018) | Tanımlayıcıların çocuk ve gençlere uygun sadeleştirmesi. | "Yapabilirim" ifadeleri bu yaş bantlarına göre yazıldı; ELP öz değerlendirmesinde küçükler için yüz ifadeleri |
+| **Avrupa Dil Portfolyosu (ELP)** | Öğrencinin öz değerlendirmesi, dil biyografisi, ürün dosyası; özerk öğrenme. | Öğrencilerim → 🖨️ Öz değerlendirme; ders geçmişi ve notlar (biyografi), materyal arşivi (dosya) |
+| **ECML 2024–2027 programı** (Graz) | Yapay zekâ ve dil eğitimi, dijital vatandaşlık, demokratik kültür yetkinlikleri. | Asistan: öğretmen denetiminde yapay zekâ, özgün içerik kuralı, öğrenci adı gönderilmez, "öğretmen kontrol etmeli" uyarısı; Uzman Onayı |
+| **EPOSTL** (dil öğretmeni portfolyosu) | Öğretmenin planlama, ders yürütme, değerlendirme becerilerini öz değerlendirmesi. | Kaynak Kütüphanesi; Uzman Onayı akışı (içerik kalitesine öğretmen karar verir) |
+| **eTwinning** | Avrupa okulları arasında gerçek iletişim projeleri. | Kaynak Kütüphanesi; Online Ders etkinlikleri |
+| **Eurydice** raporları | Avrupa'da yabancı dil erken başlıyor; ilkokulda oyun, şarkı, hikâye ağırlıklı. | 2–4. sınıfta TPR, şarkı/tekerleme, resimli hikâye, kırmızı kalem yerine oyunlaştırma |
+| **BDA disleksi dostu stil rehberi** (İngiltere) + **UDL** + **WCAG** | Tırnaksız yazı tipi, 12–14 punto, 1,5 satır aralığı, krem zemin; çoklu temsil ve ifade; kontrast. | Atölye → disleksi dostu baskı; farklılaştırma görevi; ses kaydı + metin + resim birlikte |
+| **Cambridge YLE/Key/PET/First/C1/C2**, **IELTS**, **TOEFL 2026**, **PTE** (resmî sayfalar) | Sınavların güncel bölüm, süre, soru sayıları. | Sınav Merkezi: yapı tabloları, strateji kartları, sınav tarihine göre program |
+
+Dijital içerik hazırlama ilkeleri (uygulamanın tamamında): tek kaynaktan üretim (ünite içeriği → kâğıt, tahta, oyun, sınav aynı veriden); öğrenci ve öğretmen sayfası birlikte (cevap anahtarı her zaman); düzenlenebilirlik (Atölye); erişilebilirlik (disleksi dostu baskı, gerçek ses kaydı); gizlilik (öğrenci verisi cihazda, yapay zekâya ad gönderilmez); insan denetimi (Uzman Onayı, el yazısı okumada "okuyamadım" işareti ve öğretmen düzeltmesi).
+
+Kaynaklar: Avrupa Konseyi CEFR Companion Volume (2020) ve Bank of supplementary descriptors (coe.int); ECML (ecml.at, 2024–2027 programı); European Language Portfolio (coe.int/portfolio); EPOSTL (epostl2.ecml.at); Eurydice (eurydice.eacea.ec.europa.eu); British Dyslexia Association Style Guide; CAST UDL Guidelines; W3C WCAG; Cambridge English sınav biçimi sayfaları; ETS TOEFL 2026 duyuruları; Pearson PTE sınav biçimi.

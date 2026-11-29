@@ -106,7 +106,7 @@ Interests: ${x.ilgi || '—'}. Strengths: ${x.guclu || '—'}. Needs: ${x.zayif 
     if (!x) return '<div class="kart-kutu">Öğrenci bulunamadı. <a href="#portfoy">Öğrencilerim</a></div>';
     const g = genel(x), ds = x.dersler || [], kalan = x.sinavTarih ? Math.ceil((new Date(x.sinavTarih) - Date.now()) / 864e5) : null;
     return `<div class="sayfa-bas"><div><h1>${esc(x.ad)}</h1><p class="soluk">${x.yas} yaş${x.sinif ? ' · ' + esc(x.sinif) : ''} · ${x.dersSayi || 1}×${x.sure || 60} dk/hafta · ${x.bicim === 'online' ? '💻 online' : '🏠 yüz yüze'}</p></div>
-      <div class="sag"><a class="btn ana" href="#portfoy/ders/${x.id}">✨ Yeni ders oluştur</a><a class="btn" href="#portfoy/duzenle/${x.id}">✏️ Düzenle</a><button class="btn" data-veli>🖨️ Veli raporu</button></div></div>
+      <div class="sag"><a class="btn ana" href="#portfoy/ders/${x.id}">✨ Yeni ders oluştur</a><a class="btn" href="#portfoy/duzenle/${x.id}">✏️ Düzenle</a><button class="btn" data-veli>🖨️ Veli raporu</button><button class="btn" data-elp>🖨️ Öz değerlendirme</button></div></div>
       <div class="pf-profil"><div class="kart-kutu"><h2>Seviye</h2><p>Genel: <span class="sv-rozet s${Math.min(4, g ?? 0)}">${g != null ? SEV[g] : '—'}</span> ${x.hedef ? ' → hedef <b>' + esc(x.hedef) + '</b>' : ''}</p>
         ${Object.entries(BEC).map(([k, v]) => `<div class="sv-bar"><span>${v[0]} ${v[1]}</span><div class="sv-cubuk">${SEV.map((s, i) => `<i class="${x.bec[k] != null && i <= x.bec[k] ? 'dolu' : ''}">${s}</i>`).join('')}</div><b>${x.bec[k] != null ? SEV[x.bec[k]] : '—'}</b></div>`).join('')}
         <p><a href="#seviye">🎯 Seviye testi yap</a> (aynı adla yapılırsa "Düzenle → aktar" ile buraya gelir)</p></div>
@@ -170,7 +170,7 @@ Interests: ${x.ilgi || '—'}. Strengths: ${x.guclu || '—'}. Needs: ${x.zayif 
     if (alt === 'ogr') { const x = bul(id); if (!x) return;
       document.querySelectorAll('[data-dnot]').forEach(t => t.onchange = () => { const y = bul(id), d = y.dersler.find(z => z.id === t.dataset.dnot); d.not = t.value; kaydet(y); });
       document.querySelectorAll('[data-dsil]').forEach(b => b.onclick = () => { if (!confirm('Ders silinsin mi?')) return; const y = bul(id); y.dersler = y.dersler.filter(z => z.id !== b.dataset.dsil); kaydet(y); U.ciz(); });
-      $('[data-veli]').onclick = () => veliRaporu(x); }
+      $('[data-veli]').onclick = () => veliRaporu(x); $('[data-elp]').onclick = () => ozDegerlendirme(x); }
     if (alt === 'ders') { const x = bul(id); if (!x) return; const fd = $('#pf-ders');
       fd.oninput = e => { const n = e.target.name; if (/^w[A-Z]$/.test(n)) D.w[n[1]] = +e.target.value; if (n === 'sure') D.sure = +e.target.value; if (n === 'bicim') D.bicim = e.target.value; if (n === 'konu') D.konu = e.target.value; if (n === 'kelimeler') D.kelimeler = e.target.value;
         if (n === 'konu' || n === 'kelimeler') return; const y = scrollY; U.ciz(); scrollTo(0, y); const el = $(`#pf-ders [name="${n}"]`); if (el && n !== 'bicim') el.focus(); };
@@ -188,6 +188,17 @@ Interests: ${x.ilgi || '—'}. Strengths: ${x.guclu || '—'}. Needs: ${x.zayif 
         } catch (e) { el.innerHTML = '<p class="yz-hata">❌ ' + esc(e.message) + '</p>'; } };
     }
   };
+  /* Avrupa Dil Portfolyosu (ELP) tarzı öz değerlendirme: mevcut ve hedef seviyenin "yapabilirim" ifadeleri */
+  function ozDegerlendirme(x) {
+    const g = genel(x), C = window.KALITE && KALITE.CANDO; if (!C) return;
+    const SV = ['Pre-A1', 'A1', 'A2', 'B1', 'B2'], a = SV[Math.min(4, g ?? 0)], b = SV[Math.min(4, (g ?? 0) + 1)], kucuk = +x.yas <= 10;
+    const sut = kucuk ? ['😀 Yapabilirim', '🙂 Biraz', '😐 Henüz değil'] : ['Yapabilirim', 'Biraz', 'Henüz değil'];
+    const tablo = v => `<h3>${v}</h3><table class="plan elp"><thead><tr><th>Ben…</th>${sut.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>${Object.entries(KALITE.OLC).map(([k, ad]) => `<tr><td><small>${ad}</small><br>${esc(C[v][k])}</td>${sut.map(() => '<td class="elp-kutu">☐</td>').join('')}</tr>`).join('')}</tbody></table>`;
+    $('#baski').innerHTML = `<section class="a4"><header class="a4-ust"><div><b>My English — öz değerlendirme</b> · ${esc(x.ad)}</div><div>${new Date().toLocaleDateString('tr-TR')}</div></header>
+      <p>Her cümleyi oku, sana uyan kutuyu işaretle. ${kucuk ? 'Öğretmenin ya da ailen sana okuyabilir.' : 'Dürüst ol: bu bir sınav değil, öğrenme planın için.'}</p>${tablo(a)}${a !== b ? tablo(b) : ''}
+      <p><b>Bir sonraki hedefim:</b> ________________________________________________</p><footer class="a4-alt">Avrupa Dil Portfolyosu (Avrupa Konseyi) modelinde; ifadeler CEFR 2020 ölçeklerinin sadeleştirmesidir · Öğretmenler Odası · English</footer></section>`;
+    setTimeout(() => print(), 80);
+  }
   function veliRaporu(x) {
     const g = genel(x), ds = (x.dersler || []).slice(0, 8);
     $('#baski').innerHTML = `<section class="a4"><header class="a4-ust"><div><b>İngilizce gelişim raporu</b> · ${esc(x.ad)}</div><div>${new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</div></header>
