@@ -156,6 +156,14 @@
       ${destek.length ? `<h3 class="destek-bas">🧩 Kitaba destek ${rozet.claude}</h3><p class="soluk">Kitabın o derste işlediği beceriye göre önerilir; ünitenin kendi kelimeleri ve kalıbıyla hazırlandı.</p>${destek.map(([d, x], i) => DESTEK.kartHTML(Object.assign({}, x, { ad: `${d + 1}. ders · ${x.ad}` }), i)).join('')}` : ''}
       <p class="soluk">${bag ? "Kitap uygulamanın içinde, MEB'in resmî PDF'inden ilgili sayfada açılır (yalnız o sayfa indirilir)." : 'Bu sınıfın kitabının resmî çevrimiçi adresi yok: ilk açışta elinizdeki PDF\'i bir kez seçin; yalnız bu cihazda saklanır. Sayfa numaraları MEB Yayınları kitabına göredir.'}</p></div>`;
   };
+  /* haftanın en üstünde: her dersin kitap sayfası tek dokunuşla */
+  const kitapSerit = (hi) => {
+    const sn = O.sinif(S), l = Array.from({ length: sn.saat }, (_, d) => [d, O.kitap(S, hi, d)]).filter(x => x[1]); if (!l.length) return '';
+    const ck = l[0][1].ck, bag = !!l[0][1].dk;
+    return `<div class="kitap-serit"><b>📖 Ders kitabı</b>${l.map(([d, k]) => `<button class="kitap-dug" data-kitapac="${S}|dk|${k.bas}|${k.son}"><small>${d + 1}. ders</small>s. ${k.b}${k.sn > k.b ? '–' + k.sn : ''}<small>${esc(O.kitapBec(k).split(', ').slice(0, 2).join(', '))}</small></button>`).join('')}
+      ${bag ? `<button class="kitap-dug ikincil" data-kitapac="${S}|ok|${l[0][1].bas}|${l[l.length - 1][1].son}"><small>öğretmen</small>👩‍🏫 Kılavuz</button>` : ''}${ck ? `<button class="kitap-dug ikincil" data-kitapac="${S}|ck|${ck.b}|${ck.sn}"><small>çalışma kitabı</small>📘 s. ${ck.b}–${ck.sn}</button>` : ''}
+      <a class="kitap-dug ikincil" href="#cikti/${O.haftalar(S)[hi].u}"><small>cevap anahtarlı</small>🖨️ Çıktılar</a></div>`;
+  };
   const sohbetOnizle = (un) => `<div class="sohbet-on">${un.sohbet.map(t => `<p><span>${ARKADAS[un.s].simge}</span> ${esc(t[0])}<br><span>🙂</span> <b>${esc(t[1])}</b></p>`).join('')}</div>`;
 
   SAYFA.bugun = () => {
@@ -163,7 +171,7 @@
     const ust = `<div class="bugun-hero"><div><span class="etiket">${buMu ? '📍 BU HAFTA · ' : '🗓️ SEÇİLİ HAFTA · '}${S}. sınıf · ${sn.program} · haftada ${sn.saat} saat</span>
       <h1>${u == null ? esc(h.tema) : esc(temaAdi(S, u))}</h1><p>${gunAdi(hi)}${a ? ` · <b>${a.ikon} ${a.ad}</b> aşaması (${a.sira}/${a.toplam}. hafta)` : ''}</p>
       ${h.gun ? `<p class="gun">📅 ${esc(h.gun).replace(/\n+/g, ' · ')}</p>` : ''}${(() => { const ks = Array.from({ length: sn.saat }, (_, d) => O.kitap(S, hi, d)).filter(Boolean); return ks.length ? `<p class="gun">📖 Ders kitabı s. ${ks[0].b}–${ks[ks.length - 1].sn}</p>` : ''; })()}</div>
-      <div class="hero-dugme"><a class="btn ana" href="#hafta/${hi}">Haftalık plan</a><a class="btn" href="#gunluk/${hi}/0">Günlük plan</a><a class="btn" href="#yillik">Yıllık plan</a></div></div>`;
+      <div class="hero-dugme"><a class="btn ana" href="#hafta/${hi}">Haftalık plan</a><a class="btn" href="#gunluk/${hi}/0">Günlük plan</a><a class="btn" href="#yillik">Yıllık plan</a></div></div>` + kitapSerit(hi);
     if (u == null) return ust + `<div class="kart-kutu"><h2>Bu hafta tema dersi yok</h2><p>${esc(h.tema)} — MEB planında bu hafta ${h.tema.includes('PLANNING') ? 'okul temelli planlama (tekrar, sosyal etkinlik, proje)' : 'oryantasyon / tekrar / sosyal etkinlik'} haftası.</p>
       <p>Öneri ${rozet.claude}: önceki temaların kelimeleriyle <a href="#oyna/dakika/${Math.max(0, (O.haftalar(S).slice(0, hi).reverse().find(x => x.u != null) || { u: 0 }).u)}">1 Dakika Kelime turnuvası</a> ve Halat Çekme ligi.</p></div>`;
     const un = O.unite(S, u);
@@ -216,9 +224,9 @@
       { ad: ADIM.uygulama[a.no].map(OYUN_AD).join(' / '), oyun: ADIM.uygulama[a.no][0], ne: 'Tahtada takım oyunu; sonuçlar sınıf raporuna kaydedilir' },
       { ad: 'Cümle kalıbı çalışması', oyun: 'cumle', ne: un.cumle.k },
       { ad: `${ARKADAS[S].ad} ile sohbet`, oyun: 'sohbet', ne: 'Sınıfça sesli sohbet, sonra ikili canlandırma' },
-      { ad: 'A4 etkinlik kâğıdı', ne: 'Eşleştir, kelime avı, cümle sırala, sohbet, yaz (cevap anahtarlı)', kagit: 1 }];
+      { ad: 'A4 etkinlik kâğıdı', ne: 'Eşleştir, kelime avı, cümle sırala, sohbet, yaz (cevap anahtarlı) · tüm kâğıtlar için Çıktılar', kagit: 1 }];
     return baslik(`${h.no}. Hafta · ${esc(un.ad)}`, `${esc(h.tarih)} · ${a.ikon} ${a.ad}: ${a.amac} · ${a.sira}/${a.toplam}. hafta · ${DS} ders saati`,
-      `<button class="btn" data-bas="hafta">🖨 Yazdır</button><a class="btn" href="#gunluk/${hi}/0">Günlük planlar →</a>`) + gez + `
+      `<button class="btn" data-bas="hafta">🖨 Yazdır</button><a class="btn" href="#gunluk/${hi}/0">Günlük planlar →</a>`) + gez + kitapSerit(hi) + `
       <div id="hafta-govde"><div class="iki-kolon"><div>
         <div class="kart-kutu"><h2>📋 Haftalık etkinlikler ${rozet.claude}</h2><ol class="etkinlik-l">${etk.map(e => `<li><b>${esc(e.ad)}</b><small>${esc(e.ne)}</small>${e.oyun ? `<a class="mini-btn" href="#oyna/${e.oyun}/${u}">▶ Tahtada aç</a>` : ''}${e.kagit ? `<button class="mini-btn" data-kagit="${u}">🖨 Kâğıdı yazdır</button>` : ''}</li>`).join('')}</ol>
           <p class="ogr-odev">📱 <b>Öğrenci uygulaması ödevi:</b> bu haftanın kelime kartları, cümle kurma, ${ARKADAS[S].ad} ile sohbet ve en az bir 1 Dakika düellosu.</p></div>
@@ -268,7 +276,7 @@
     u = +u; const un = O.unite(S, u), m = un.meb;
     const resmi = m.kelime ? [['Hedef kelimeler', m.kelime], ['Dil kalıpları', m.kalip], ['Sosyal dil', m.sosyal], ['Ses (fonoloji)', m.ses], ['Anahtar kavramlar', m.kavram], ['Ölçme (performans görevi)', m.olcme]]
       : [['İşlevler ve kullanışlı dil', m.fonksiyon], ['Öğrenme çıktıları', m.cikti], ['Bağlamlar ve görevler', m.baglam], ['Ölçme', m.olcme]];
-    return baslik(`${u + 1}. ${esc(un.ad)}`, `${S}. sınıf · ${O.temaHaftalari(S, u).length} hafta`, `<a class="btn" href="#hafta/${O.temaHaftalari(S, u)[0]}">Haftalık plan</a><button class="btn" data-kagit="${u}">🖨 A4 kâğıt</button><a class="btn" href="#degerlendirme/${u}">📝 Tema değerlendirme</a>`) +
+    return baslik(`${u + 1}. ${esc(un.ad)}`, `${S}. sınıf · ${O.temaHaftalari(S, u).length} hafta`, `<a class="btn" href="#hafta/${O.temaHaftalari(S, u)[0]}">Haftalık plan</a><a class="btn ana" href="#cikti/${u}">🖨 Çıktılar (cevap anahtarlı)</a><a class="btn" href="#degerlendirme/${u}">📝 Tema değerlendirme</a>`) +
       `<div class="iki-kolon"><div><div class="kart-kutu"><h2>Bizim içerik ${rozet.claude}</h2>${kelimeIzgara(un.kelimeler)}<p class="kalip buyuk-k">${esc(un.cumle.k)}</p><ul>${un.cumle.o.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${sohbetOnizle(un)}</div></div>
       <div>${uoyunKutu(S, u)}<div class="kart-kutu"><h2>Resmî program ${rozet.meb}</h2>${m.meb ? `<p><a target="_blank" rel="noopener" href="https://tymm.meb.gov.tr/ingilizce-dersi-temel-egitim/unite/${m.meb}">tymm.meb.gov.tr'de aç ↗</a></p>` : ''}
         ${resmi.filter(x => x[1]).map(x => `<details ${x[0].startsWith('Hedef') || x[0].startsWith('İşlev') ? 'open' : ''}><summary>${x[0]}</summary><pre>${esc(x[1])}</pre></details>`).join('')}
@@ -381,7 +389,7 @@
       <div class="kart-kutu"><h2>Yedek</h2><button class="btn" data-yedek>⬇ Tüm verileri indir</button> <label class="btn">⬆ Yedeği yükle<input type="file" accept=".json" data-yukle hidden></label></div>`;
 
   /* ---------- yönlendirme ---------- */
-  const MENU = [['derslerim', 'Derslerim'], ['haftalar', 'Haftalar'], ['bugun', 'Bu Hafta'], ['gunluk', 'Günlük Plan'], ['tahta', 'Tahta Oyunları'], ['odevler', 'Ödevler'], ['online', 'Online Ders'], ['sinav', 'Sınav Hazırlık'], ['seviye', 'Seviye Testi'], ['raporlar', 'Raporlar'], ['siniflar', 'Sınıflarım']];
+  const MENU = [['derslerim', 'Derslerim'], ['haftalar', 'Haftalar'], ['bugun', 'Bu Hafta'], ['gunluk', 'Günlük Plan'], ['tahta', 'Tahta Oyunları'], ['cikti', 'Çıktılar'], ['odevler', 'Ödevler'], ['online', 'Online Ders'], ['sinav', 'Sınav Hazırlık'], ['seviye', 'Seviye Testi'], ['raporlar', 'Raporlar'], ['siniflar', 'Sınıflarım']];
   const DIGER = [['degerlendirme', 'Tema Değerlendirme'], ['hafta', 'Haftalık Plan'], ['yillik', 'Yıllık Tablo'], ['uniteler', 'Üniteler'], ['kaynaklar', 'Kaynaklar'], ['analiz', 'Analiz'], ['ayarlar', 'Ayarlar']];
   const EK = {};
   function ciz() {

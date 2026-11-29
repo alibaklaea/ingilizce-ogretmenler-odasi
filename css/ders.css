@@ -255,3 +255,33 @@ button.link { background: none; border: 0; padding: 0; color: var(--vurgu); text
 .a4.tema-d .td-banka { border: 1px dashed #000; padding: 6px 10px; display: inline-block; }
 .a4.tema-d .td-not { margin-top: 14px; font-weight: 700; }
 .a4.tema-d .td-rub { width: 100%; border-collapse: collapse; font-size: 9pt; } .a4.tema-d .td-rub th, .a4.tema-d .td-rub td { border: 1px solid #000; padding: 3px 5px; text-align: left; vertical-align: top; }
+
+/* ---------- çıktılar ---------- */
+.cik-izgara { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 980px) { .cik-izgara { grid-template-columns: 1fr; } }
+.cik-liste { display: grid; gap: 8px; position: sticky; top: 120px; }
+@media (max-width: 980px) { .cik-liste { position: static; } }
+.cik-k { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 12px; border: 2px solid #e3e7eb; border-radius: 14px; background: #fff; color: inherit; text-decoration: none; }
+.cik-k:hover { border-color: var(--vurgu-acik); } .cik-k.secili { border-color: var(--vurgu); background: var(--vurgu-acik); }
+.cik-k b { display: block; } .cik-k small { display: block; font-size: .82rem; }
+.cik-ikon { font-size: 1.8rem; text-align: center; }
+.cik-kopya .btn { width: 100%; margin-top: 6px; justify-content: center; }
+.cik-on { min-width: 0; }
+.cik-on-bas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.cik-on-bas p { margin: 4px 0 0; }
+.cikti-onizle { background: #d9dde2; border-radius: 14px; padding: 18px; max-height: 78vh; overflow: auto; }
+.cikti-onizle .a4 { background: #fff; max-width: 190mm; margin: 0 auto 18px; padding: 12mm 12mm 8mm; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+.cikti-onizle.sb .a4 { filter: grayscale(1); }
+.cik-ayrac { text-align: center; font-weight: 800; margin: 8px 0 14px; color: #334155; }
+.a4 .cik-bos li { margin: 8px 0; } .a4 .cik-esle { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; } .a4 .cik-esle li { margin: 6px 0; }
+.a4 .cik-kar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; } .a4 .cik-kar span:first-child { font-size: 20pt; }
+.a4 .td-banka { border: 1px dashed #000; padding: 6px 10px; display: inline-block; }
+
+/* ---------- haftanın kitap şeridi ---------- */
+.kitap-serit { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 12px 0 16px; padding: 12px; background: #fff; border: 2px solid var(--vurgu); border-radius: 16px; }
+.kitap-serit > b { align-self: center; margin-right: 4px; font-size: 1.05rem; }
+.kitap-dug { display: grid; gap: 1px; min-width: 92px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--vurgu); color: #fff; font: inherit; font-weight: 800; font-size: 1.05rem; text-align: left; cursor: pointer; text-decoration: none; }
+.kitap-dug small { font-weight: 500; font-size: .74rem; opacity: .9; }
+.kitap-dug.ikincil { background: var(--vurgu-acik); color: #1f2430; }
+.kitap-dug:focus-visible { outline: 3px solid #1f2430; outline-offset: 2px; }
+@media (max-width: 600px) { .kitap-serit > b { width: 100%; } .kitap-dug { flex: 1 1 40%; } }
