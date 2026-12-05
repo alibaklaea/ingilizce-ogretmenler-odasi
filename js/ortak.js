@@ -4,6 +4,8 @@
   const $ = O.$ = (s, k) => (k || document).querySelector(s);
   O.$$ = (s, k) => Array.from((k || document).querySelectorAll(s));
   O.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* yalnız http(s) bağlantı: javascript: vb. kullanıcı bağlantıları etkisiz kalır */
+  O.url = u => { const t = String(u == null ? '' : u).replace(/[\u0000-\u0020]/g, ''); return /^https?:\/\//i.test(t) ? O.esc(String(u).trim()) : '#'; };
   O.karistir = (a, tohum) => { a = a.slice(); let r = tohum || Math.random() * 1e9; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor((tohum ? rnd() : Math.random()) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   O.sec = (a, n, haric) => O.karistir(a.filter(x => !haric || !haric.includes(x))).slice(0, n);
@@ -17,6 +19,8 @@
     return { s, i, ad: m.ad, meb: m, kelimeler: c.k.map(O.kelime), cumle: c.c, sohbet: c.s };
   };
   O.uniteSayisi = s => MEB.sinif[s].uniteler.length;
+  // belirli gün metinleri: MEB tablosundaki "3 December,\nInternational Day…" → "3 December · International Day…"
+  try { Object.values(MEB.sinif).forEach(c => (c.haftalar || []).forEach(h => { if (h.gun) h.gun = h.gun.replace(/(\d{1,2}(?:\s*[-–]\s*\d{1,2})?\s+[A-Z][a-z]+)\s*,\s*/g, '$1 · ').replace(/\s*\n\s*/g, '\n').replace(/,\s*(\n|$)/g, '$1').trim(); })); } catch (e) { }
   O.haftalar = s => MEB.sinif[s].haftalar;
   O.tarih = d => { const [y, m, g] = d.split('-').map(Number); return new Date(y, m - 1, g); };
   O.trTarih = d => O.tarih(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });

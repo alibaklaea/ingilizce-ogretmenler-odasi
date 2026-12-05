@@ -10,14 +10,17 @@
 
   const giris = () => {
     const q = new URLSearchParams(location.search), kod = q.get('k') || '';
+    // ödev linkinden gelen sınıf düzeyi (kod biçimi uymasa da doğru sınıf seçilsin)
+    const linkSinif = (() => { const o = odevler().filter(x => x.k && x.k.toUpperCase() === kod.toUpperCase()).pop(); return o && O.SINIFLAR.includes(+o.s) ? +o.s : null; })();
+    const sinifSec = linkSinif || O.koddanSinif(kod);
     $('#geri').hidden = true; $('#ogr-baslik').textContent = 'English Club';
     kok().innerHTML = `<div class="ogr-giris"><div class="ogr-logo">Aa</div><h1>Welcome! 👋</h1><p class="soluk">Öğretmeninin verdiği sınıf kodunu yaz.</p>
       <form id="gf"><label>Sınıf kodu <input name="kod" value="${esc(kod)}" placeholder="ör. 5A-4821" required autocomplete="off"></label>
       <div id="ad-alan"><label>Adın <input name="ad" required placeholder="Adın ve soyadının baş harfi"></label></div>
-      <label>Sınıfın <select name="s">${O.SINIFLAR.map(s => `<option ${O.koddanSinif(kod) === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label>Sınıfın <select name="s">${O.SINIFLAR.map(s => `<option ${sinifSec === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
       <button class="btn ana genis">Başla 🚀</button></form><p class="soluk kucuk-y">🔒 Adın yalnız bu cihazda ve öğretmeninin raporunda görünür.</p></div>`;
     const f = $('#gf');
-    const listeGetir = () => { const k = f.kod.value.trim().toUpperCase(); const s = O.koddanSinif(k); if (s) f.s.value = s;
+    const listeGetir = () => { const k = f.kod.value.trim().toUpperCase(); const s = (k === kod.toUpperCase() && linkSinif) || O.koddanSinif(k); if (s) f.s.value = s;
       O.sunucuGetir({ islem: 'sinif', kod: k }).then(j => { if (j.ogrenciler && j.ogrenciler.length) $('#ad-alan').innerHTML = `<label>Adın <select name="ad" required><option value="">Seç…</option>${j.ogrenciler.map(a => `<option>${esc(a)}</option>`).join('')}</select></label>`; }).catch(() => { }); };
     f.kod.onchange = listeGetir; if (kod) listeGetir();
     f.onsubmit = e => { e.preventDefault(); P = { kod: f.kod.value.trim().toUpperCase(), ad: f.ad.value.trim(), s: +f.s.value }; O.yaz('profil', P); ana(); };
@@ -25,17 +28,22 @@
 
   /* ---------- ödevler: öğretmenin linkiyle (?o=) ya da sunucudan gelir ---------- */
   const GAD = { ck: ['📘', 'Çalışma kitabı'], kart: ['🃏', 'Kelime kartları'], u0: ['🎯', 'Ünite oyunu 1'], u1: ['🎯', 'Ünite oyunu 2'], cumle: ['🧩', 'Cümle kur'], sohbet: ['💬', 'Sohbet'], konusma: ['🎙️', 'Konuşma provası'], dakika: ['⏱️', '1 Dakika Kelime'], av: ['🔎', 'Kelime avı'] };
-  const odevler = () => O.oku('odevler', []);
-  const odevAl = (o) => { if (!o || !o.i) return; const l = odevler(); if (!l.some(x => x.i === o.i)) { l.push(o); O.yaz('odevler', l); } };
+  // ödev linkinden gelen nesne doğrulanır: yalnız bilinen alanlar ve geçerli değerler (bozuk ya da kötü niyetli link uygulamayı bozamaz)
+  const gecerliOdev = o => { try { return !!o && /^O[0-9A-Z]{4,20}$/.test(o.i) && typeof o.k === 'string' && /^[0-9A-Za-z-]{1,20}$/.test(o.k) && O.SINIFLAR.includes(+o.s)
+      && Number.isInteger(+o.u) && +o.u >= 0 && +o.u < O.uniteSayisi(+o.s) && Array.isArray(o.g) && o.g.length > 0 && o.g.length <= 12 && o.g.every(g => Object.prototype.hasOwnProperty.call(GAD, g))
+      && /^\d{4}-\d\d-\d\d$/.test(o.son) && (o.n == null || typeof o.n === 'string') && (o.ck == null || typeof o.ck === 'string'); } catch (e) { return false; } };
+  const temizOdev = o => ({ i: o.i, k: o.k, s: +o.s, u: +o.u, g: o.g.slice(), son: o.son, n: o.n ? String(o.n).slice(0, 300) : '', ck: o.ck ? String(o.ck).slice(0, 60) : undefined, z: +o.z || Date.now() });
+  const odevler = () => O.oku('odevler', []).filter(gecerliOdev);
+  const odevAl = (o) => { if (!gecerliOdev(o)) return; o = temizOdev(o); const l = odevler(); if (!l.some(x => x.i === o.i)) { l.push(o); O.yaz('odevler', l); } };
   (function linktenOdev() { try { const q = new URLSearchParams(location.search).get('o'); if (!q) return;
     const o = JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((q.length + 3) % 4))))); odevAl(o); } catch (e) { } })();
   const gorevTipi = (o, g) => /^u\d$/.test(g) ? (((UOYUN[o.s] || [])[o.u] || [])[+g[1]] || {}).t : g;
   const odevYapildi = (o, g) => benim().some(r => r.odev === o.i && r.t === gorevTipi(o, g));
   const odevBolum = () => { const l = odevler().filter(o => o.k === P.kod).sort((a, b) => (a.son > b.son ? 1 : -1)); if (!l.length) return '';
-    return `<h3>📌 Ödevlerim</h3>${l.map(o => { const d = o.g.filter(g => odevYapildi(o, g)).length, bitti = d === o.g.length, gec = !bitti && new Date(o.son + 'T23:59') < new Date();
+    return `<h3>📌 Ödevlerim</h3>${l.map(o => { try { const d = o.g.filter(g => odevYapildi(o, g)).length, bitti = d === o.g.length, gec = !bitti && new Date(o.son + 'T23:59') < new Date();
       return `<div class="odev-kutu ${bitti ? 'bitti' : gec ? 'gecikti' : ''}"><div class="ok-bas"><b>${esc(O.unite(o.s, o.u).ad)}</b><span>${bitti ? '🌟 Tamamlandı' : `Son gün: ${new Date(o.son).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`}</span></div>
         ${o.n ? `<p class="soluk">${esc(o.n)}</p>` : ''}<div class="gorevler">${o.g.map(g => { const ok = odevYapildi(o, g), a = GAD[g] || ['•', g];
-          return `<button class="gorev ${ok ? 'tamam' : ''}" data-odev="${o.i}" data-g="${g}"><span>${a[0]}</span><b>${a[1]}${g === 'ck' && o.ck ? ` <small>${esc(o.ck)}</small>` : ''}</b><em>${ok ? '✓' : g === 'ck' ? 'Yaptım' : '›'}</em></button>`; }).join('')}</div></div>`; }).join('')}`; };
+          return `<button class="gorev ${ok ? 'tamam' : ''}" data-odev="${esc(o.i)}" data-g="${esc(g)}"><span>${a[0]}</span><b>${esc(a[1])}${g === 'ck' && o.ck ? ` <small>${esc(o.ck)}</small>` : ''}</b><em>${ok ? '✓' : g === 'ck' ? 'Yaptım' : '›'}</em></button>`; }).join('')}</div></div>`; } catch (e) { return ''; } }).join('')}`; };
   const uoBolum = (u, bh) => { const l = (UOYUN[P.s] || [])[u] || []; if (!l.length) return '';
     return `<h3>🎯 Bu ünitenin oyunları</h3><div class="gorevler">${l.map((c, j) => { const ok = (bh || []).some(r => r.t === c.t);
       return `<button class="gorev ${ok ? 'tamam' : ''}" data-oyun="u${j}"><span>${c.ikon}</span><b>${c.ad}<small style="display:block;font-weight:400;color:#5b6478">${OYUN.UTUR[c.t].ad}</small></b><em>${ok ? '✓' : '›'}</em></button>`; }).join('')}</div>`; };

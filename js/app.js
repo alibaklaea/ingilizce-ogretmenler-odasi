@@ -4,11 +4,11 @@
   const sayfa = () => $('#sayfa');
   let S = Number(O.ayar('sinif', 5));
   let H = null; // seçili hafta (null = bu hafta)
-  const HS = () => H == null ? O.buHafta(S) : H;
+  const HS = () => { const n = O.haftalar(S).length; return H == null || !(H >= 0 && H < n) ? O.buHafta(S) : H; };
   const sinifSec = s => { S = s; O.ayarYaz('sinif', s); document.body.dataset.sinif = s; ciz(); };
   const rozet = { claude: '<span class="rozet claude" title="Claude tarafından hazırlanan özgün içerik">✦ Claude</span>', meb: '<span class="rozet meb" title="MEB resmî kaynak">MEB</span>', dis: '<span class="rozet dis">Dış kaynak</span>' };
   const gunAdi = hi => { const h = O.haftalar(S)[hi]; return `${h.no}. hafta · ${h.tarih}`; };
-  const temaAdi = (s, u) => u == null ? '' : O.sinif(s).uniteler[u].ad;
+  const temaAdi = (s, u) => { if (u == null) return ''; const c = O.sinif(s), x = c && c.uniteler[u]; return x ? x.ad : ''; };
   const haftaUnite = hi => O.haftalar(S)[hi].u;
 
   /* ---------- dış kaynaklar (bağlantı; içerik kopyalanmaz) ---------- */
@@ -19,13 +19,13 @@
     { ad: 'İngilizceciyiz', ikon: '📘', not: 'Ünite testleri, kelime listeleri', url: (s, u) => g(`site:ingilizceciyiz.com ${s}. sınıf ${u}`) },
     { ad: 'Ortaokul İngilizce', ikon: '📗', not: 'Planlar, etkinlikler, sunumlar', url: (s, u) => g(`site:ortaokulingilizce.com ${s}. sınıf ${u}`) },
     { ad: 'Liveworksheets', ikon: '🖱️', not: 'Etkileşimli çalışma kâğıtları', url: (s, u) => g(`site:liveworksheets.com ${u} grade ${s}`) },
-    { ad: 'ISL Collective', ikon: '🗂️', not: 'Dünyadan öğretmen kâğıtları (ücretsiz üyelik)', url: (s, u) => g(`site:islcollective.com ${u} worksheet`) },
+    { ad: 'ISL Collective', ikon: '🗂️', not: 'Dünyadan öğretmen kâğıtları (üyelikle)', url: (s, u) => g(`site:islcollective.com ${u} worksheet`) },
     { ad: 'British Council Kids', ikon: '🇬🇧', not: 'Şarkı, hikâye, oyun', url: (s, u) => g(`site:learnenglishkids.britishcouncil.org ${u}`) },
     { ad: 'EBA', ikon: '🏫', not: 'MEB ders kitabı ve içerikler', url: () => 'https://www.eba.gov.tr/' },
     { ad: 'MEBİ', ikon: '🎯', not: 'MEB yazılı/LGS hazırlık platformu', url: () => 'https://mebi.eba.gov.tr/' }];
   const kaynakListe = (s, u) => { const ad = temaAdi(s, u), ozel = O.oku('kaynak.' + s + '.' + u, []);
     return `<div class="kaynaklar">${KAYNAKLAR.map(k => `<a class="kaynak" target="_blank" rel="noopener" href="${k.url(s, ad)}"><span>${k.ikon}</span><b>${k.ad}</b><small>${k.not}</small></a>`).join('')}
-      ${ozel.map((k, j) => `<a class="kaynak ozel" target="_blank" rel="noopener" href="${esc(k.url)}"><span>⭐</span><b>${esc(k.ad)}</b><small>Kendi kaynağım</small><i data-ksil="${j}" title="Sil">✕</i></a>`).join('')}</div>
+      ${ozel.map((k, j) => `<a class="kaynak ozel" target="_blank" rel="noopener" href="${O.url(k.url)}"><span>⭐</span><b>${esc(k.ad)}</b><small>Kendi kaynağım</small><i data-ksil="${j}" title="Sil">✕</i></a>`).join('')}</div>
       <form class="satir" data-kekle="${s}.${u}"><input name="ad" placeholder="Kaynak adı (ör. Eğitimhane — Sports kâğıdı)" required><input name="url" type="url" placeholder="https://…" required><button class="btn">+ Ekle</button></form>`; };
   const kaynakBagla = () => {
     $$('[data-kekle]').forEach(f => f.onsubmit = e => { e.preventDefault(); const k = 'kaynak.' + f.dataset.kekle, l = O.oku(k, []); l.push({ ad: f.ad.value, url: f.url.value }); O.yaz(k, l); ciz(); });
@@ -191,7 +191,7 @@
   };
 
   SAYFA.hafta = (hi) => {
-    hi = hi == null ? HS() : +hi; H = hi; const hs = O.haftalar(S), h = hs[hi], u = h.u, a = O.asama(S, hi);
+    hi = hi == null || !(+hi >= 0 && +hi < O.haftalar(S).length) ? HS() : +hi; H = hi; const hs = O.haftalar(S), h = hs[hi], u = h.u, a = O.asama(S, hi);
     const gez = `<div class="gezgin"><a class="btn" href="#hafta/${Math.max(0, hi - 1)}">◀ Önceki</a><select data-hafta>${hs.map((x, i) => `<option value="${i}" ${i === hi ? 'selected' : ''}>${x.no}. hafta · ${esc(x.tarih)}</option>`).join('')}</select><a class="btn" href="#hafta/${Math.min(hs.length - 1, hi + 1)}">Sonraki ▶</a></div>`;
     if (u == null) return baslik(`${h.no}. Hafta`, esc(h.tarih)) + gez + `<div class="kart-kutu"><h2>${esc(h.tema)}</h2><p>Tema dersi yok. ${rozet.claude} öneri: tekrar oyunları (1 Dakika Kelime, Halat Çekme), sosyal etkinlik, kulüp/proje çalışması.</p>${h.gun ? `<p>📅 ${esc(h.gun)}</p>` : ''}</div>`;
     const un = O.unite(S, u), m = un.meb, DS = O.sinif(S).saat, son = a.sira === a.toplam;
@@ -216,12 +216,12 @@
           ${m.kalip ? `<details><summary>Hedef dil kalıpları (MEB)</summary><pre>${esc(m.kalip)}</pre></details>` : ''}</div>
         ${son || a.no >= 4 ? `<div class="kart-kutu vurgu-k"><h2>🏁 Performans görevi ${rozet.meb}</h2><pre>${esc(m.olcme || 'Ölçme ve değerlendirme, ünite sonunda performans görevi ve öz değerlendirme ile yapılır.')}</pre></div>` : ''}
         ${m.fark ? `<div class="kart-kutu"><details><summary><b>Farklılaştırma (zenginleştirme / destekleme)</b> ${rozet.meb}</summary><pre>${esc(m.fark)}</pre></details></div>` : ''}
-        <div class="kart-kutu"><h2>🌐 Dış kaynaklar ${rozet.dis}</h2><p class="soluk">Ücretsiz platformlarda bu ünitenin etkinlikleri. Beğendiğinizi “Kendi kaynağım” olarak ekleyin; içerik sahiplerine aittir, uygulamaya kopyalanmaz.</p>${kaynakListe(S, u)}</div>
+        <div class="kart-kutu"><h2>🌐 Dış kaynaklar ${rozet.dis}</h2><p class="soluk">Açık erişimli platformlarda bu ünitenin etkinlikleri. Beğendiğinizi “Kendi kaynağım” olarak ekleyin; içerik sahiplerine aittir, uygulamaya kopyalanmaz.</p>${kaynakListe(S, u)}</div>
       </div></div></div>`;
   };
 
   SAYFA.gunluk = (hi, d) => {
-    hi = hi == null ? HS() : +hi; H = hi; d = +(d || 0); const p = gunlukPlan(hi, d), hs = O.haftalar(S);
+    hi = hi == null || !(+hi >= 0 && +hi < O.haftalar(S).length) ? HS() : +hi; H = hi; d = +(d || 0); const p = gunlukPlan(hi, d), hs = O.haftalar(S);
     if (!p) return baslik('Günlük plan', '') + `<div class="kart-kutu">Bu hafta tema dersi yok (${esc(hs[hi].tema)}). <a href="#hafta/${hi}">Haftaya dön</a></div>`;
     const un = O.unite(S, p.u), m = un.meb;
     const sekme = Array.from({ length: p.H }, (_, j) => `<a class="sekme ${j === d ? 'aktif' : ''}" href="#gunluk/${hi}/${j}">${j + 1}. ders</a>`).join('');
@@ -283,7 +283,7 @@
             else O.sonucEkle({ ...ortak, o: tek || 'Sınıf', p: r.p, m: r.m, sn: r.sn, tahta: 1 });
             return sinif ? `Kaydedildi: ${sinif.ad} raporu` : 'Kaydedildi (Sınıflarım\'dan sınıf seçerseniz öğrenci raporuna işlenir)'; } });
       };
-      $('[data-baslat]').onclick = baslat;
+      const bsl = $('[data-baslat]'); if (!bsl) return; bsl.onclick = baslat;
       if (!ikili && !tekli && id !== 'cark') baslat();
     }, 0);
     const sec = (idx, ph) => ogr.length ? `<select id="o${idx}"><option value="">${ph}</option>${ogr.map(a => `<option>${esc(a)}</option>`).join('')}</select>` : `<input id="o${idx}" placeholder="${ph}">`;
@@ -331,7 +331,7 @@
       ${sat.map(x => `<tr class="${x.hafta ? '' : 'pasif'}"><td>${esc(x.ad)}</td><td class="sayi">${x.hafta}</td><td class="sayi">${x.kart || ''}</td><td>${x.cumle ? '✅' : '—'}</td><td>${x.sohbet ? '✅' : '—'}</td><td class="sayi">${x.konusma ? x.konusma + '/16' : ''}</td><td class="sayi">${x.dakika || ''}</td><td class="sayi">${x.harf || ''}</td><td class="sayi">${x.duello || ''}</td><td class="sayi">${x.top}</td><td>${x.son ? new Date(x.son).toLocaleDateString('tr-TR') : '—'}</td></tr>`).join('') || '<tr><td colspan="11">Henüz sonuç yok.</td></tr>'}</tbody></table>
       <p class="soluk">Soluk satır: bu hafta hiç çalışmamış öğrenci.</p></div>
       <div class="kart-kutu"><h2>🖥️ Tahta oturumları (son 30)</h2><table class="plan"><thead><tr><th>Tarih</th><th>Oyun</th><th>Ünite</th><th>Oyuncu</th><th>Puan</th></tr></thead><tbody>
-      ${tahta.map(r => `<tr><td>${new Date(r.z).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${O.TURLER[r.t] || r.t}</td><td>${esc(temaAdi(r.s, r.u))}</td><td>${esc(r.o)}</td><td class="sayi">${r.p}${r.m ? '/' + r.m : ''}</td></tr>`).join('') || '<tr><td colspan="5">Henüz tahta oturumu yok.</td></tr>'}</tbody></table></div></div>
+      ${tahta.map(r => `<tr><td>${new Date(r.z).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(O.TURLER[r.t] || r.t)}</td><td>${esc(temaAdi(r.s, r.u))}</td><td>${esc(r.o)}</td><td class="sayi">${esc(r.p)}${r.m ? '/' + esc(r.m) : ''}</td></tr>`).join('') || '<tr><td colspan="5">Henüz tahta oturumu yok.</td></tr>'}</tbody></table></div></div>
       <div class="kart-kutu"><h2>📥 Rapor kodu içe aktar</h2><p class="soluk">İnternet/sunucu yoksa öğrenci uygulamasındaki “Raporu öğretmene gönder” kodunu (ING1:…) buraya yapıştırın. Birden çok kod aynı anda yapıştırılabilir.</p>
         <textarea id="kodlar" rows="3" placeholder="ING1:…"></textarea><button class="btn ana" data-iceal>İçe aktar</button><span data-sonuc></span></div>`;
   };
@@ -350,7 +350,7 @@
 
   SAYFA.kaynaklar = () => { const u = haftaUnite(HS()) ?? 0;
     return baslik('Kaynaklar', `${S}. sınıf · ünite seçin`) + `<div class="unite-sec">${O.sinif(S).uniteler.map((m, i) => `<a class="cip ${i === u ? 'aktif' : ''}" href="#unite/${i}">${i + 1}. ${esc(m.ad)}</a>`).join('')}</div>
-      <div class="kart-kutu"><h2>${esc(temaAdi(S, u))} · ücretsiz platformlar ${rozet.dis}</h2>${kaynakListe(S, u)}</div>
+      <div class="kart-kutu"><h2>${esc(temaAdi(S, u))} · açık erişimli platformlar ${rozet.dis}</h2>${kaynakListe(S, u)}</div>
       <div class="kart-kutu"><h2>Etiketler</h2><p>${rozet.claude} Claude'un hazırladığı özgün içerik (kelime listeleri, kalıp, sohbet, oyunlar, A4 kâğıtlar, planlar) · ${rozet.meb} MEB resmî program ve plan · ${rozet.dis} başka sitelerdeki içerik (bağlantı)</p></div>`; };
 
   SAYFA.analiz = () => document.getElementById('analiz-sablon').innerHTML;
@@ -376,8 +376,14 @@
     $('#menu').innerHTML = MENU.map(([k, a]) => `<a href="#${k}" class="${k === ad ? 'aktif' : ''}">${a}</a>`).join('') + `<details class="menu-diger"><summary class="${DIGER.some(x => x[0] === ad) ? 'aktif' : ''}">Daha fazla ▾</summary><div>${DIGER.map(([k, a]) => `<a href="#${k}">${a}</a>`).join('')}</div></details>`;
     document.body.classList.toggle('oyun-modu', ad === 'oyna' || ad === 'ders');
     document.body.classList.toggle('sahne-modu', ad === 'sahne');
-    sayfa().innerHTML = f(...arg); haftaBar(ad); bagla(ad); if (EK[ad]) EK[ad](...arg); window.scrollTo(0, 0);
+    document.body.classList.remove('menu-acik'); const ma = $('#menu-ac'); if (ma) { ma.setAttribute('aria-expanded', 'false'); ma.onclick = () => { const a = document.body.classList.toggle('menu-acik'); ma.setAttribute('aria-expanded', String(a)); }; }
+    try { sayfa().innerHTML = f(...arg); haftaBar(ad); ustYukseklik(); bagla(ad); if (EK[ad]) EK[ad](...arg); }
+    catch (e) { console.error(e); sayfa().innerHTML = `<div class="kart-kutu"><h2>Bu sayfa açılamadı</h2><p class="soluk">Adres eksik ya da hatalı olabilir.</p><a class="btn ana" href="#haftalar">Ana sayfaya dön</a></div>`; }
+    window.scrollTo(0, 0);
   }
+  function ustYukseklik() { const hb = $('#hafta-bar'), u = $('.ust'); if (!u) return; const sabit = getComputedStyle(u).position === 'sticky';
+    document.documentElement.style.setProperty('--ust-h', (sabit ? u.offsetHeight : 0) + (hb && !hb.hidden && getComputedStyle(hb).position === 'sticky' ? hb.offsetHeight : 0) + 'px'); }
+  window.addEventListener('resize', () => { try { ustYukseklik(); const hb = $('#hafta-bar'); if (hb) hb.style.top = $('.ust').offsetHeight + 'px'; } catch (e) { } });
   function haftaBar(ad) {
     const el = $('#hafta-bar'); if (!el) return; el.style.top = $('.ust').offsetHeight + 'px'; const gizli = ['oyna', 'analiz', 'ayarlar', 'siniflar', 'raporlar', 'derslerim', 'ders', 'sahne', 'odevler', 'seviye', 'hazirlik', 'portfoy', 'sinavmerkezi', 'kutuphane', 'onay', 'elyazi', 'veli'].includes(ad); el.hidden = gizli; if (gizli) return;
     const hs = O.haftalar(S), hi = HS(), bu = O.buHafta(S), w = hs[hi];
@@ -427,7 +433,7 @@
       $('[data-dene]').onclick = () => { O.ayarYaz('ses', af.ses.value); O.ayarYaz('hiz', +af.hiz.value); O.soyle('Hello! Welcome to our English class. How are you today?'); }; }
     const yd = $('[data-yedek]'); if (yd) yd.onclick = () => { const v = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('ing.')) v[k] = localStorage.getItem(k); }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(v)], { type: 'application/json' })); a.download = 'ingilizce-ogretmenler-odasi-yedek.json'; a.click(); };
-    const yk = $('[data-yukle]'); if (yk) yk.onchange = () => { const f = yk.files[0]; if (!f) return; f.text().then(t => { const v = JSON.parse(t); Object.keys(v).filter(k => k.startsWith('ing.')).forEach(k => localStorage.setItem(k, v[k])); location.reload(); }); };
+    const yk = $('[data-yukle]'); if (yk) yk.onchange = () => { const f = yk.files[0]; if (!f) return; f.text().then(t => { let v; try { v = JSON.parse(t); } catch (e) { alert('Bu dosya bir yedek dosyası değil ya da bozuk.'); return; } const n = Object.keys(v || {}).filter(k => k.startsWith('ing.')).length; if (!n) { alert('Dosyada uygulama verisi bulunamadı.'); return; } if (!confirm(`Yedekteki ${n} kayıt bu cihazdaki verilerin üzerine yazılacak. Devam edilsin mi?`)) return; Object.keys(v).filter(k => k.startsWith('ing.')).forEach(k => localStorage.setItem(k, v[k])); location.reload(); }); };
   }
   window.addEventListener('hashchange', ciz);
   document.addEventListener('DOMContentLoaded', () => { document.body.dataset.sinif = S;

@@ -8,7 +8,7 @@ let gecti = 0, kaldi = 0; const ok = (k, m) => { if (k) gecti++; else { kaldi++;
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch({ executablePath: EDGE }), ctx = await b.newContext({ viewport: { width: 1300, height: 1000 } }), p = await ctx.newPage();
-  const hatalar = []; p.on('pageerror', e => hatalar.push(e.message));
+  const hatalar = []; p.on('pageerror', e => hatalar.push(e.message)); let dialogCevap = true; p.on('dialog', d => dialogCevap ? d.accept() : d.dismiss());
   await p.goto(kok + '/index.html');
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('ing.ayar', JSON.stringify({ sinif: 6 }));
     const g = new Date().getDay() || 1;
@@ -25,13 +25,17 @@ const bekle = ms => new Promise(r => setTimeout(r, ms));
   ok((await p.$$eval('#menu a', l => l.map(a => a.getAttribute('href')))).includes('#veli'), 'menüde Veli Notu yok');
   ok(await p.$$eval('.vl-kart', l => l.length) === 3, 'grup sayısı 3 değil: ' + await p.$$eval('.vl-kart h2', l => l.map(x => x.textContent).join('|')));
   const m6 = await p.$eval('[data-grup="c:T6A"] [data-metin]', x => x.value);
-  ok(/6-A İngilizce dersi/.test(m6) && /Yeni kelimeler: .+\(.+\)/.test(m6) && /Kalıp: "/.test(m6) && /Derste:/.test(m6), 'sınıf mesajı eksik:\n' + m6);
+  ok(/6-A İngilizce dersi/.test(m6) && /Yeni kelimeler: .+\(.+\)/.test(m6) && /Örnek cümle: "/.test(m6) && !/Oyun:|Ünite oyunu|___/.test(m6) && /Derste:/.test(m6), 'sınıf mesajı eksik:\n' + m6);
   ok(!/Elif|Can Demir/.test(m6), 'grup mesajında öğrenci adı var');
   ok(/plana göre|planlanan/.test(await p.textContent('[data-grup="c:T3B"]')), '3-B planlanan ders uyarısı yok');
   // ödev ver → link mesaja girer
   await p.click('[data-grup="c:T6A"] [data-odevver]'); await bekle(500);
   const m6b = await p.$eval('[data-grup="c:T6A"] [data-metin]', x => x.value);
-  ok(/Ödev: Kelime kartları, Ünite oyunu 1, Ünite oyunu 2/.test(m6b) && /ogrenci\.html\?k=T6A&o=/.test(m6b), 'ödev/link mesajda yok:\n' + m6b);
+  ok(/Ödev: kelime kartları \(sesli\), 2 kelime oyunu/.test(m6b) && /👉 Ödevi telefonda açmak için:\n\S+ogrenci\.html\?k=T6A&o=\S+\n\nİngilizce öğretmeniniz$/.test(m6b), 'ödev/link mesajda yok:\n' + m6b);
+  // düzeltme yapılmışken seçenek değişirse sorulur; vazgeçince düzeltme kalır
+  await p.fill('[data-grup="c:T3B"] [data-metin]', 'ÖĞRETMEN DÜZELTMESİ'); await p.dispatchEvent('[data-grup="c:T3B"] [data-metin]', 'input');
+  dialogCevap = false; await p.click('[data-grup="c:T3B"] [data-sec="ev"]'); await bekle(200); dialogCevap = true;
+  ok(await p.$eval('[data-grup="c:T3B"] [data-metin]', x => x.value) === 'ÖĞRETMEN DÜZELTMESİ', 'düzeltme uyarısız silindi');
   // onaysız gönderilemez
   ok(await p.$eval('[data-grup="c:T6A"] [data-gonder="grup"]', x => x.disabled), 'onaysız gönder açık');
   await p.check('[data-grup="c:T6A"] [data-onay]');

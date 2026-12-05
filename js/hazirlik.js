@@ -26,6 +26,7 @@
         const c = sinifBul(pr[k]), no = +k.split('-')[1]; if (!c) return;
         const [hh, mm] = z[no - 1].split(':').map(Number), t = new Date(d); t.setHours(hh, mm, 0, 0); if (t <= simdi) return;
         let p = DERS.ilerleme(c); for (let j = 0; j < (sayac[c.kod] || 0); j++) p = DERS.sonraki(c, p); sayac[c.kod] = (sayac[c.kod] || 0) + 1;
+        const hw = O.haftalar(c.sinif)[p.hi]; if (!hw || hw.u == null) return; // yıl sonu: işlenecek ders kalmadı
         out.push({ t, g, no, c, p });
       });
     }
@@ -48,7 +49,7 @@
     if (ds) l.push({ id: 'destek', ikon: '🧩', ne: `Kitaba destek: <b>${esc(ds.ad)}</b>`, alt: esc(ds.adim[0]) });
     const dinleme = ctx.asamalar.some(y => y.tip === 'dinleme') || (kt && kt.bec.some(b => ['L', 'DS', 'SG'].includes(b)));
     l.push({ id: 'arac', ikon: '🔌', ne: `Araçlar: akıllı tahta${dinleme ? ', <b>hoparlör</b> (dinleme var)' : ''}${kt && kt.dk ? ', internet (MEB kitabı)' : ''}`, alt: 'Dersi Başlat → "Öğrenci ekranı"nı tahtaya alın; telefonunuzdan yönetebilirsiniz.' });
-    if (c.zoom || c.teams) l.push({ id: 'online', ikon: '🎥', ne: 'Online ders bağlantısı', dug: `${c.zoom ? `<a class="mini-btn" target="_blank" rel="noopener" href="${esc(c.zoom)}">Zoom</a>` : ''}${c.teams ? `<a class="mini-btn" target="_blank" rel="noopener" href="${esc(c.teams)}">Teams</a>` : ''}` });
+    if (c.zoom || c.teams) l.push({ id: 'online', ikon: '🎥', ne: 'Online ders bağlantısı', dug: `${c.zoom ? `<a class="mini-btn" target="_blank" rel="noopener" href="${O.url(c.zoom)}">Zoom</a>` : ''}${c.teams ? `<a class="mini-btn" target="_blank" rel="noopener" href="${O.url(c.teams)}">Teams</a>` : ''}` });
     const od = O.oku('odevler', []).filter(o => o.k === c.kod).sort((p, q) => q.z - p.z)[0];
     if (od) l.push({ id: 'odev', ikon: '📌', ne: `Ödev kontrolü: ${new Date(od.z).toLocaleDateString('tr-TR')} tarihli ödev`, dug: `<a class="mini-btn" href="#odevler">Takip</a>` });
     l.push({ id: 'basla', ikon: '▶', ne: 'Ders akışını gözden geçirin', alt: ctx.asamalar.map(y => `${y.ikon} ${esc(y.ad)} (${y.dk} dk)`).join(' → '), dug: `<a class="mini-btn" href="#ders/${c.kod}">▶ Dersi Başlat</a>` });
@@ -85,7 +86,7 @@
     yaklasan(3, simdi).filter(x => x.t - simdi <= pencere).forEach(x => { const k = anahtar(x); if (bild[k]) return; bild[k] = Date.now(); yeni.push(x); });
     if (yeni.length) { O.yaz('bildirilen', Object.fromEntries(Object.entries(bild).filter(([, v]) => Date.now() - v < 14 * 864e5)));
       yeni.forEach(x => { const ad = DERS.dersKur(x.c, x.p).un.ad, govde = `${zaman(x, simdi)} · ${ad}. Hazırlık listesine dokunun.`;
-        try { if ('Notification' in window && Notification.permission === 'granted') { const n = new Notification(`📋 ${x.c.ad} İngilizce dersi yaklaşıyor`, { body: govde, tag: anahtar(x), icon: 'img/ikon.png' }); n.onclick = () => { window.focus(); location.hash = 'hazirlik/' + x.c.kod; }; } } catch (e) { } }); }
+        try { if ('Notification' in window && Notification.permission === 'granted') { const n = new Notification(`📋 ${x.c.ad} İngilizce dersi yaklaşıyor`, { body: govde, tag: anahtar(x) }); n.onclick = () => { window.focus(); location.hash = 'hazirlik/' + x.c.kod; }; } } catch (e) { } }); }
     seritCiz(simdi); return yeni;
   }
   function seritCiz(simdi) {

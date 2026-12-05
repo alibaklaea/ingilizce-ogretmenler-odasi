@@ -215,7 +215,7 @@ Target pattern: ${un.cumle.k}  Examples: ${un.cumle.o.join(' / ')}` };
   function rehber() {
     return `<ol><li>Sağlayıcınızın sitesinden bir <b>API anahtarı</b> alın: <a href="${SAG.claude.link}" target="_blank" rel="noopener">Claude</a> · <a href="${SAG.openai.link}" target="_blank" rel="noopener">OpenAI</a> · <a href="${SAG.gemini.link}" target="_blank" rel="noopener">Gemini</a>. Kullanım ücretini sağlayıcı kendi hesabınızdan alır.</li>
       <li><b>⚙️ Bağlantı</b>'ya basın, sağlayıcıyı seçin, anahtarı yapıştırın, <b>Bağlantıyı dene</b>'ye basın.</li>
-      <li>Bilgisayarınızda çalışan ücretsiz bir model de bağlanabilir (Ollama / LM Studio): "OpenAI uyumlu" seçin, adres <code>http://localhost:11434/v1</code>, model adı (örn. llama3.1). Ollama'da tarayıcı erişimi için <code>OLLAMA_ORIGINS=*</code> ayarı gerekir.</li></ol>
+      <li>Bilgisayarınızda çalışan yerel bir model de bağlanabilir (Ollama / LM Studio): "OpenAI uyumlu" seçin, adres <code>http://localhost:11434/v1</code>, model adı (örn. llama3.1). Ollama'da tarayıcı erişimi için <code>OLLAMA_ORIGINS=*</code> ayarı gerekir.</li></ol>
       <p class="soluk">Güvenlik: anahtar yalnız bu tarayıcıda saklanır, hiçbir sunucumuza gitmez; istek doğrudan seçtiğiniz servise gider. Ortak kullanılan bilgisayarda işiniz bitince "Anahtarı sil"e basın. Sağlayıcı panelinden harcama sınırı koymanızı öneririz.</p>`;
   }
   function ayarPenceresi() {

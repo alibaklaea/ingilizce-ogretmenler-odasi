@@ -534,3 +534,8 @@ body.baski-sb #baski .ogretmen .cvp, body.baski-sb #baski .ogretmen .dogru::afte
 .vl-rehber label { display: block; margin-top: 8px; }
 .vl-rehber input, .vl-rehber textarea { width: 100%; box-sizing: border-box; }
 .vl-gecmis pre { white-space: pre-wrap; font-size: .85rem; background: #f6f6f8; padding: 8px; border-radius: 8px; }
+
+@media (max-width: 760px) {
+  .cikti-onizle { padding: 8px; overflow-x: hidden; }
+  .cikti-onizle .a4 { zoom: .45; max-width: none; width: 190mm; }
+}

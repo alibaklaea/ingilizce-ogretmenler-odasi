@@ -10,7 +10,7 @@
     K('CEFR — Avrupa Ortak Dil Çerçevesi', 'https://www.coe.int/en/web/common-european-framework-reference-languages', 'avrupa', 'Avrupa Konseyi. Seviyeler ve "yapabilirim" ifadeleri; 2020 ek cilt aracılık (mediation), çok dillilik ve çevrimiçi etkileşim ölçeklerini ekledi. Uygulamadaki seviye testi ve Beceri Haritası buna dayanır.'),
     K('CEFR ek tanımlayıcılar: 7–10 ve 11–15 yaş', 'https://www.coe.int/en/web/common-european-framework-reference-languages/bank-of-supplementary-descriptors', 'avrupa', 'Çocuklar ve gençler için sadeleştirilmiş tanımlayıcı derlemeleri (Goodier & Szabo, 2018).', 'cocuk'),
     K('Avrupa Dil Portfolyosu (ELP)', 'https://www.coe.int/en/web/portfolio', 'avrupa', 'Öğrencinin öz değerlendirmesi, dil biyografisi ve dosyası. Uygulamada Öğrencilerim → "Öz değerlendirme" bu modele göre hazırlanır.'),
-    K('ECML — Avrupa Modern Diller Merkezi', 'https://www.ecml.at/', 'avrupa', 'Avrupa Konseyi merkezi (Graz). Öğretmenler için ücretsiz proje çıktıları; 2024–2027 programında yapay zekâ ve dil eğitimi, dijital vatandaşlık.'),
+    K('ECML — Avrupa Modern Diller Merkezi', 'https://www.ecml.at/', 'avrupa', 'Avrupa Konseyi merkezi (Graz). Öğretmenler için herkese açık proje çıktıları; 2024–2027 programında yapay zekâ ve dil eğitimi, dijital vatandaşlık.'),
     K('EPOSTL — dil öğretmeni öz değerlendirme portfolyosu', 'https://epostl2.ecml.at/', 'avrupa', 'Öğretmenin kendi öğretim becerilerini (planlama, ders yürütme, değerlendirme) değerlendirdiği Avrupa aracı.'),
     K('Eurydice — Avrupa eğitim sistemleri', 'https://eurydice.eacea.ec.europa.eu/', 'avrupa', 'AB ülkelerinde yabancı dil öğretimi: başlama yaşı, ders saatleri, programlar (karşılaştırmalı raporlar).'),
     K('eTwinning', 'https://school-education.ec.europa.eu/en/etwinning', 'avrupa', 'Avrupa okullarıyla ortak proje; öğrenciler gerçek iletişimde İngilizce kullanır. Türkiye katılımcı ülkedir.'),
@@ -47,7 +47,7 @@
         <select data-tur><option value="">Tüm türler</option>${Object.entries(TURLER).map(([k, a]) => `<option value="${k}" ${F.tur === k ? 'selected' : ''}>${a}</option>`).join('')}</select>
         <select data-yas><option value="">Tüm yaşlar</option><option value="cocuk" ${F.yas === 'cocuk' ? 'selected' : ''}>Çocuk (2–6. sınıf)</option><option value="genc" ${F.yas === 'genc' ? 'selected' : ''}>Genç / yetişkin</option></select></div>
       ${Object.keys(TURLER).filter(t => gr[t]).map(t => `<h2 class="sm-grup">${TURLER[t]} <small class="soluk">(${gr[t].length})</small></h2><div class="kt-liste">${gr[t].map(x => `<div class="kart-kutu kt-kart">
-        <a ${x.dosya ? `href="#" data-dac="${x.id}"` : `href="${esc(x.url)}" target="_blank" rel="noopener"`}><b>${x.dosya ? '📎' : '🔗'} ${esc(x.ad)}</b></a><small>${esc(x.acik || '')}</small>
+        <a ${x.dosya ? `href="#" data-dac="${x.id}"` : `href="${O.url(x.url)}" target="_blank" rel="noopener"`}><b>${x.dosya ? '📎' : '🔗'} ${esc(x.ad)}</b></a><small>${esc(x.acik || '')}</small>
         ${x.etiket || x.sinif || x.beceri ? `<span class="kt-etiket">${[x.sinif ? x.sinif + '. sınıf' : '', x.beceri, x.etiket].filter(Boolean).map(esc).join(' · ')}</span>` : ''}
         ${x.tur === 'kendi' && x.id ? `<button class="link" data-ksil2="${x.id}">sil</button>` : ''}</div>`).join('')}</div>`).join('') || '<p class="soluk">Sonuç yok.</p>'}
       <form class="kart-kutu kt-form" data-kekle2><h2>⭐ Kütüphaneme ekle</h2><div class="pf-alanlar">

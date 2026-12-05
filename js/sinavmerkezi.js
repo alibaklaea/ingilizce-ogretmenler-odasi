@@ -96,7 +96,7 @@
 
   /* ---------- özgün alıştırma üreticileri (ünite kelimeleri + emoji) ---------- */
   // YLE görevleri için somut, resmi çizilebilen adlar (sıfat, fiil, soyut kelime yok)
-  const SOMUT = new Set('teacher friend classroom library garden pencil book desk rubber head eyes hands shoes hat mother father sister brother baby house bedroom kitchen bathroom sofa dog cat water milk apple banana bread egg carrot tomato chicken gym birthday cake balloon gift scissors glue jacket jeans boots cousin aunt uncle farm village cow horse sheep cheese soup juice sandwich waiter flag hero doctor farmer pilot vet hospital umbrella coat gloves pizza lemonade paper cup uniform coach glasses trainers picnic museum castle mosque forest jungle island desert ocean insect necklace wallet engineer dentist apartment cooker curtain robot planet'.split(' '));
+  const SOMUT = new Set('teacher friend classroom pencil book desk eyes hands shoes hat mother father sister brother baby house kitchen bathroom sofa dog cat water milk apple banana bread egg carrot tomato chicken cake balloon gift scissors jacket jeans boots farm cow horse sheep cheese soup juice sandwich flag doctor farmer pilot hospital umbrella coat gloves pizza paper cup glasses trainers picnic museum castle mosque forest jungle island desert ocean insect necklace wallet robot planet'.split(' '));
   function havuz() {
     const l = [], gor = new Set();
     [2, 3, 4, 5, 6].forEach(s => (ICERIK[s] || []).forEach((c, u) => c.k.forEach(str => { const k = O.kelime(str);
@@ -104,7 +104,7 @@
     return l;
   }
   const COGUL = new Set('eyes hands shoes jeans boots glasses trainers gloves scissors'.split(' ')), SAYILMAZ = new Set('water milk bread cheese soup juice glue lemonade paper'.split(' '));
-  const bir = w => COGUL.has(w) ? 'some ' + w : SAYILMAZ.has(w) ? 'some ' + w : (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+  const bir = w => COGUL.has(w) ? 'some ' + w : SAYILMAZ.has(w) ? 'some ' + w : (/^(uni|use|usu|eu|one|once)/.test(w) ? 'a ' : /^([aeiou]|hour|honest)/.test(w) ? 'an ' : 'a ') + w;
   const var_ = w => (COGUL.has(w) ? 'there are ' : 'there is ') + bir(w);
   const buBir = w => COGUL.has(w) ? 'These are ' + w + '.' : SAYILMAZ.has(w) ? 'This is ' + w + '.' : 'This is ' + bir(w) + '.';
   const RENK = [['red', '#e11d48'], ['blue', '#2563eb'], ['green', '#16a34a'], ['yellow', '#eab308'], ['orange', '#f97316'], ['purple', '#9333ea'], ['pink', '#ec4899'], ['brown', '#92400e']];
@@ -113,20 +113,27 @@
     const S = 8, n = O.uniteSayisi(S), un = Array.from({ length: n }, (_, u) => O.unite(S, u)).filter(x => x.sohbet.length >= 2 && x.kelimeler.length >= 6), sor = [], har = 'ABCD';
     const sec = (dogru, digerleri, k) => { const l = O.karistir([dogru].concat(digerleri.slice(0, 3)), t + k); return { l, c: har[l.indexOf(dogru)] }; };
     const u4 = O.karistir(un, t).slice(0, 4), ark = ARKADAS[S].ad;
-    u4.forEach((x, i) => { const tr = x.sohbet[i % x.sohbet.length], baska = O.karistir(un.filter(y => y !== x), t + i)[0].sohbet[0][1];
-      sor.push({ k: 'Diyalog', s: `${esc(ark)}: ${esc(tr[0])}<br>Deniz: ________`, ust: 'Choose the best option to complete the dialogue.', ...sec(tr[1], [tr[2], tr[3], baska], 10 + i) }); });
-    O.karistir(un, t + 50).slice(0, 2).forEach((x, i) => { const tr = x.sohbet[(i + 1) % x.sohbet.length], diger = O.karistir(x.sohbet.filter(z => z !== tr).map(z => z[0]).concat(un.filter(y => y !== x).map(y => y.sohbet[0][0])), t + 60 + i);
+    // çeldiriciler: başka ünitelerin dil bilgisi doğru cevapları (gerçek LGS'deki gibi; saçma seçenek yok)
+    const baskaCevap = (x, k) => O.karistir(un.filter(y => y !== x).flatMap(y => y.sohbet.map(z => z[1])).filter(c => c !== x.sohbet[0][1]), t + k).filter((c, i, l) => l.indexOf(c) === i).slice(0, 3);
+    u4.forEach((x, i) => { const tr = x.sohbet[i % x.sohbet.length];
+      sor.push({ k: 'Diyalog', s: `${esc(ark)}: ${esc(tr[0])}<br>Deniz: ________`, ust: 'Choose the best option to complete the dialogue.', ...sec(tr[1], baskaCevap(x, 10 + i), 10 + i) }); });
+    O.karistir(un, t + 50).slice(0, 2).forEach((x, i) => { const tr = x.sohbet[(i + 1) % x.sohbet.length], diger = O.karistir(x.sohbet.filter(z => z !== tr).map(z => z[0]).concat(un.filter(y => y !== x).map(y => y.sohbet[0][0])).filter(q => /\?\s*$/.test(q) && q.split(' ').length >= 3)
+        // tek doğru cevap: cevap evet/hayır türündeyse çeldiriciler "wh-" sorusu, değilse evet/hayır sorusu olur (ikisi de uyamaz)
+        .filter(q => { const wh = /^(what|where|when|who|whose|which|why|how)\b/i.test(q), en = /^(yes|no|sure|of course|i'm sorry|sorry|ok|okay|great|i'd love|not really|never)\b/i.test(tr[1]); return en ? wh : !wh; }), t + 60 + i);
       sor.push({ k: 'Soru bulma', s: `________<br>— ${esc(tr[1])}`, ust: 'Which question is suitable for the answer?', ...sec(tr[0], diger, 20 + i) }); });
-    O.karistir(un, t + 70).slice(0, 2).forEach((x, i) => { const tum = x.kelimeler.filter(k => /^[a-z]+$/i.test(k.en) && k.en.length > 2);
+    // kelime-bağlam: yalnız içerik kelimeleri; seçenekler aynı türden (fiil ↔ fiil, diğer ↔ diğer)
+    const ISLEV = new Set('will would can could must should have has had shall may might the and but'.split(' ')), fiil = k => /m[ae]k(\b|,|$|\s)/.test(k.tr);
+    const tumKel = un.flatMap(y => y.kelimeler).filter(k => /^[a-z]+$/i.test(k.en) && k.en.length > 2 && !ISLEV.has(k.en.toLowerCase()));
+    O.karistir(un, t + 70).slice(0, 2).forEach((x, i) => { const tum = x.kelimeler.filter(k => /^[a-z]+$/i.test(k.en) && k.en.length > 2 && !ISLEV.has(k.en.toLowerCase()));
       const c = x.cumle.o.find(o => tum.some(k => new RegExp('\\b' + k.en + '\\b', 'i').test(o))); if (!c) return; const k = tum.find(k => new RegExp('\\b' + k.en + '\\b', 'i').test(c));
-      sor.push({ k: 'Kelime-bağlam', s: esc(c.replace(new RegExp('\\b' + k.en + '\\b', 'i'), '______')), ust: 'Which word best completes the sentence?', ...sec(k.en, O.karistir(tum.filter(z => z !== k).map(z => z.en), t + 80 + i), 30 + i) }); });
+      sor.push({ k: 'Kelime-bağlam', s: esc(c.replace(new RegExp('\\b' + k.en + '\\b', 'i'), '______')), ust: 'Which word best completes the sentence?', ...sec(k.en, O.karistir(tumKel.filter(z => z.en !== k.en && fiil(z) === fiil(k) && !new RegExp('\\b' + z.en + '\\b', 'i').test(c)).map(z => z.en).filter((w, j, l) => l.indexOf(w) === j), t + 80 + i), 30 + i) }); });
     const gu = O.karistir(un, t + 90)[0], v = window.ATOLYE ? ATOLYE.grafikVeri(gu, t) : [];
     if (v.length >= 4) { const g = ATOLYE.grafikSorular(v, t), svg = ATOLYE.grafikSVG(v);
       [g[0], g[3]].forEach((q, i) => sor.push({ k: 'Grafik', s: (i === 0 ? svg : '<i>(Use the chart above.)</i>') + '<br>' + esc(q.s), ust: 'Our class did a survey: “' + v.baslik + '” Look at the chart and answer.', l: q.l, c: q.c })); }
     // eksik kalırsa (ör. kalıp cümlesinde ünite kelimesi yoksa) kullanılmamış diyaloglarla 10'a tamamla
     const kul = new Set(sor.map(q => q.s)); let ek = 0;
     for (const x of O.karistir(un, t + 99)) for (const tr of x.sohbet) { if (sor.length >= 10) break; const s = `${esc(ark)}: ${esc(tr[0])}<br>Deniz: ________`; if (kul.has(s)) continue; kul.add(s);
-      const baska = O.karistir(un.filter(y => y !== x), t + 40 + ek)[0].sohbet[0][1]; sor.push({ k: 'Diyalog', s, ust: 'Choose the best option to complete the dialogue.', ...sec(tr[1], [tr[2], tr[3], baska], 40 + ek++) }); }
+      sor.push({ k: 'Diyalog', s, ust: 'Choose the best option to complete the dialogue.', ...sec(tr[1], baskaCevap(x, 40 + ek), 40 + ek++) }); }
     return sor.slice(0, 10);
   }
   const GOREV = {

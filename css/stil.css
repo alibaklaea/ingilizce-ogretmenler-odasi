@@ -95,7 +95,7 @@ textarea { width: 100%; } label { display: block; margin-bottom: 10px; } label >
 /* planlar */
 table.plan, table.gunluk { width: 100%; border-collapse: collapse; background: #fff; font-size: .92rem; }
 .plan th, .plan td, .gunluk th, .gunluk td { border: 1px solid var(--cizgi); padding: 6px 8px; text-align: left; vertical-align: top; }
-.plan thead th { background: var(--murekkep); color: #fff; position: sticky; top: 56px; }
+.plan thead th { background: var(--murekkep); color: #fff; position: sticky; top: var(--ust-h, 56px); }
 .plan tr.ozel td { background: #f3efe6; color: var(--soluk); }
 .plan tr.simdi td { background: var(--vurgu-acik); font-weight: 600; }
 .plan td.sayi { text-align: center; }
@@ -273,3 +273,24 @@ body.tahta .oyun-alan { font-size: 1.5rem; }
 .uoyun-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .uoyun-k { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: linear-gradient(135deg, #fff, var(--vurgu-acik)); border: 2px solid var(--vurgu); text-decoration: none; color: var(--murekkep); }
 .uoyun-k span { font-size: 2.4rem; } .uoyun-k small { display: block; color: var(--soluk); }
+
+/* telefon: menü çekmecede, başlık yapışkan değil, yatay taşma yok */
+.menu-ac { display: none; }
+.hafta-bar select { min-width: 0; max-width: min(520px, 100%); }
+@media (max-width: 760px) {
+  .ust { position: relative; gap: 8px; padding: 8px 12px; }
+  .menu-ac { display: inline-flex; margin-left: auto; font-size: 1.3rem; }
+  .menu { display: none; flex-basis: 100%; }
+  body.menu-acik .menu { display: flex; }
+  .menu a { padding: 9px 10px; }
+  .hafta-bar { position: static; padding: 8px 12px; }
+  .hafta-bar .hb-bilgi { display: none; }
+  .hafta-bar select { flex: 1 1 0; }
+  .sayfa table { display: block; overflow-x: auto; max-width: 100%; }
+  .plan thead th { position: static; }
+}
+@media (max-width: 760px) {
+  .marka small { display: none; }
+  .ust-sag { display: none; }
+  .sinif-sec button { min-width: 30px; padding: 4px 6px; }
+}

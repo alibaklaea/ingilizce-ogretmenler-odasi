@@ -106,7 +106,7 @@ ICERIK[3] = [
 
 ICERIK[4] = [
   { // 1 Classroom Rules
-    k: ['come in|içeri girmek|🚪', 'go out|dışarı çıkmak|🏃', 'be quiet|sessiz ol|🤫', 'sit down|otur|🪑', 'stand up|ayağa kalk|🧍', 'say again|tekrar söyle|🔁', 'here you are|buyurun|🤲', 'sure|tabii|👍', 'sorry|üzgünüm, pardon|🙇', 'may I|... yapabilir miyim|🙋'],
+    k: ['come in|içeri gel|🚪', 'go out|dışarı çık|🏃', 'be quiet|sessiz ol|🤫', 'sit down|otur|🪑', 'stand up|ayağa kalk|🧍', 'say again|tekrar söyle|🔁', 'here you are|buyurun|🤲', 'sure|tabii|👍', 'sorry|üzgünüm, pardon|🙇', 'may I|... yapabilir miyim|🙋'],
     c: { k: 'May I ___?', o: ['May I come in?', 'Can I go out, please?', 'Be quiet, please.', 'Give me the book, please.', 'Sorry, not right now.'] },
     s: [['Knock knock! May I come in?', 'Sure, come in!', 'Here you are, sit down.', 'Be quiet, cheese.'],
         ['Can you give me the pencil, please?', 'Here you are.', 'Stand up, please.', 'I\'m from Australia.'],

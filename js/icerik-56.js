@@ -38,14 +38,14 @@ ICERIK[5] = [
         ['Is your neighbourhood quiet?', 'Yes, it\'s quiet and peaceful.', 'Yes, it\'s average glasses.', 'No, I take care of tours.'],
         ['I want to visit Türkiye! Where should I go first?', 'You should take a tour of Ankara Castle.', 'You should wear trainers.', 'You should crowded.']] },
   { // Life in the World
-    k: ['recipe|tarif|📋', 'fresh|taze|🥬', 'healthy|sağlıklı|🥗', 'sweet|tatlı|🍬', 'boil|haşlamak|♨️', 'slice|dilimlemek|🔪', 'taste|tadına bakmak|👅', 'menu|menü|📜', 'dessert|tatlı (yemek sonu)|🍮', 'bill|hesap|🧾'],
+    k: ['recipe|tarif|📋', 'fresh|taze|🥬', 'healthy|sağlıklı|🥗', 'sweet|tatlı|🍬', 'boil|haşlamak|♨️', 'slice|dilimlemek|🔪', 'taste|tadına bakmak|👅', 'menu|menü|📜', 'dessert|yemek sonrası tatlı|🍮', 'bill|hesap|🧾'],
     c: { k: 'First, ___. Then, ___.', o: ['First, wash the tomatoes. Then, slice them.', 'Boil the eggs for ten minutes.', 'Fresh fruit is healthy.', 'Can I see the menu, please?', 'I\'d like baklava for dessert.'] },
     s: [['What is a famous Turkish dessert?', 'Baklava! It\'s very sweet.', 'It\'s a castle.', 'It\'s my bill.'],
         ['How do you make menemen?', 'First, slice tomatoes and peppers. Then, add eggs.', 'First, take a tour.', 'It\'s crowded.'],
         ['I\'m at a restaurant in Istanbul. What should I say?', 'Can I see the menu, please?', 'Boil the waiter, please.', 'I\'m healthy bill.'],
         ['The food was delicious. What do I say now?', 'Can I have the bill, please?', 'Can I have the museum?', 'Slice the castle!']] },
   { // Life in Nature
-    k: ['wild|vahşi|🐅', 'mammal|memeli|🐋', 'insect|böcek|🐞', 'forest|orman|🌲', 'jungle|orman (tropik)|🌴', 'dangerous|tehlikeli|⚠️', 'fast|hızlı|⚡', 'climb|tırmanmak|🧗', 'hunt|avlanmak|🎯', 'survive|hayatta kalmak|🛟'],
+    k: ['wild|vahşi|🐅', 'mammal|memeli|🐋', 'insect|böcek|🐞', 'forest|orman|🌲', 'jungle|tropik orman|🌴', 'dangerous|tehlikeli|⚠️', 'fast|hızlı|⚡', 'climb|tırmanmak|🧗', 'hunt|avlanmak|🎯', 'survive|hayatta kalmak|🛟'],
     c: { k: 'A ___ can ___. It lives in the ___.', o: ['A monkey can climb trees. It lives in the jungle.', 'Lions hunt at night.', 'A cheetah is very fast.', 'Sharks are dangerous.', 'Penguins can\'t fly, but they can swim.'] },
     s: [['What is your favourite wild animal?', 'The tiger. It is strong and fast.', 'The recipe. It is sweet.', 'The bill. It\'s fresh.'],
         ['Where do tigers live?', 'They live in forests and jungles.', 'They live in a menu.', 'They live in desserts.'],
@@ -62,7 +62,7 @@ ICERIK[5] = [
 
 ICERIK[6] = [
   { // School Life
-    k: ['responsible|sorumlu|🧭', 'volunteer|gönüllü olmak|🙋', 'leader|lider|🧑‍✈️', 'ceremony|tören|🎖️', 'flag|bayrak|🇹🇷', 'national anthem|İstiklal Marşı|🎶', 'speech|konuşma|🎤', 'helpful|yardımsever|🤝', 'celebrate|kutlamak|🎉', 'pass|geçmek (sınav)|✅'],
+    k: ['responsible|sorumlu|🧭', 'volunteer|gönüllü olmak|🙋', 'leader|lider|🧑‍✈️', 'ceremony|tören|🎖️', 'flag|bayrak|🇹🇷', 'national anthem|millî marş (bizde İstiklal Marşı)|🎶', 'speech|konuşma|🎤', 'helpful|yardımsever|🤝', 'celebrate|kutlamak|🎉', 'pass|geçmek (sınav)|✅'],
     c: { k: 'I\'m responsible for ___.', o: ['I\'m responsible for the class library.', 'We celebrate Republic Day on 29 October.', 'We sing the national anthem every Monday.', 'She volunteered to give a speech.', 'Our class leader is very helpful.'] },
     s: [['Hi, I\'m Lily from Dublin! Have you got a class leader?', 'Yes, we have. Her name is Defne.', 'Yes, it\'s a flag ceremony.', 'Yes, I\'m a speech.'],
         ['What is your responsibility in class?', 'I\'m responsible for watering the plants.', 'I\'m responsible for Ireland.', 'It\'s a national anthem.'],
@@ -104,7 +104,7 @@ ICERIK[6] = [
         ['Tell me about a Turkish tradition!', 'We visit our elders during Eid.', 'We speak German on Sundays.', 'We ride the underground.'],
         ['How many languages can you speak?', 'Two: Turkish and English!', 'Two: Ankara and Spain.', 'Three foreign festivals.']] },
   { // Life in Nature & Global Problems
-    k: ['hiking|doğa yürüyüşü|🥾', 'camp|kamp yapmak|🏕️', 'pollution|kirlilik|🏭', 'rubbish|çöp|🗑️', 'recycle|geri dönüştürmek|♻️', 'reduce|azaltmak|📉', 'protect|korumak|🛡️', 'save|tasarruf etmek, kurtarmak|💧', 'plastic|plastik|🧴', 'should|-meli|☝️'],
+    k: ['hiking|doğa yürüyüşü|🥾', 'camp|kamp yapmak|🏕️', 'pollution|kirlilik|🏭', 'rubbish|çöp|🗑️', 'recycle|geri dönüştürmek|♻️', 'reduce|azaltmak|📉', 'protect|korumak|🛡️', 'save|tasarruf etmek, kurtarmak|💧', 'plastic|plastik|🧴', 'should|-meli (tavsiye)|☝️'],
     c: { k: 'We should ___ to protect nature.', o: ['We should recycle plastic bottles.', 'We should save water.', 'Air pollution is a big problem.', 'We went hiking last weekend.', 'Don\'t throw rubbish in the forest!'] },
     s: [['What did you do last weekend?', 'We went hiking in the forest.', 'We recycle a capital.', 'We are pollution.'],
         ['What is a big problem in your city?', 'Air pollution. There is a lot of traffic.', 'The problem is a tradition.', 'Hiking is plastic.'],

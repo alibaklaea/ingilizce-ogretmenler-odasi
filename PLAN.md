@@ -145,3 +145,12 @@ Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa e�
 - "Metni okudum, onaylıyorum" olmadan gönderilmez; metin değişince onay düşer. Sesli dinle (tr-TR), yapay zekâ ile düzelt (ad + link maskeli).
 - WhatsApp: gruba wa.me/?text= (grup seçilir; WhatsApp otomatik grup gönderimine izin vermez), kişiye wa.me/90…; numaralar ing.veliRehber (cihazda).
 - Kayıt: ing.veliGonderilen, ing.veliTaslak, ing.veliBildirim. Test: araclar/test-veli.js (19).
+
+## İki ajanlı denetim (5 Ara 2026) — düzeltilenler
+- Güvenlik: öğrenci ödev linki doğrulanır (gecerliOdev), raporlar ve kullanıcı bağlantıları kaçışlı (O.url yalnız http/https), Atölye temizle() URL alanları.
+- Sağlamlık: bozuk ödev linki, CSV'de bozuk kayıt, yıl sonu (Dersi Başlat / Hazırlık), kırık adres (ciz try/catch, HS sınırı), yedek yükleme onayı.
+- Veri: şube kaydı yarım/tekrar durumunu korur; veli taslağı gün|grup anahtarlı; seçenek değişince düzeltme için onay.
+- Telefon: ☰ menü, başlık yapışkan değil, tablolar yatay kayar, çıktı önizlemesi sığar; masaüstünde --ust-h.
+- İçerik: an/a istisnaları, SOMUT'tan çok anlamlı emojiler çıkarıldı, LGS çeldiricileri dil bilgisi doğru + tek doğru cevap, çeviri düzeltmeleri, "ücretsiz" kaldırıldı, belirli gün metinleri.
+- Veli mesajı: veli dostu terimler, örnek cümle, 6 kelime, ödev linki en sonda, ad/soyad ayrı maskelenir, numara ayrıştırma, takvim ilk günü.
+- Test: araclar/test-denetim.js (28). Kalan (sıradaki): soyut kelimelerde resimli etkinlikler, Starters/Movers kelime süzgeci, "hangisi farklı" gerekçesi, kısa ödev linki (sunucu gerekir).

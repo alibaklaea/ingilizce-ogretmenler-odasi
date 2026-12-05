@@ -162,7 +162,7 @@
       <div class="dk-orta"><b>${esc(un.ad)}</b> · ${h.no}. hafta · ${p.d + 1}/${H}. ders · ${a.ikon} ${a.ad}<br>
         <span class="soluk">${(k => k ? `📖 Kitap ${O.kitapMetin(k)} (${esc(O.kitapBec(k))}) · ` : c.sayfa ? `📖 s. ${esc(c.sayfa)} · ` : '')(O.kitap(c.sinif, p.hi, p.d))}${un.kelimeler.slice(...a.kelime).map(k => k.e).join(' ')} · ${esc(un.cumle.k)}${p.durum === 'yarim' ? ' · ⏸ yarım kalmıştı' : p.durum === 'tekrar' ? ' · 🔁 tekrar edilecek' : ''}</span></div>
       <div class="dk-sag"><a class="btn ana" href="#ders/${c.kod}">▶ Dersi Başlat</a><a class="btn" href="#hazirlik/${c.kod}">📋 Hazırlık</a><button class="btn" data-paket="${c.kod}">🖨 Yazdırılacaklar</button><a class="btn" href="#odevler/yeni/${c.kod}">📌 Ödev</a>
-        ${c.zoom ? `<a class="btn zoom" target="_blank" rel="noopener" href="${esc(c.zoom)}">🎥 Zoom</a>` : ''}${c.teams ? `<a class="btn teams" target="_blank" rel="noopener" href="${esc(c.teams)}">🟣 Teams</a>` : ''}</div></div>`;
+        ${c.zoom ? `<a class="btn zoom" target="_blank" rel="noopener" href="${O.url(c.zoom)}">🎥 Zoom</a>` : ''}${c.teams ? `<a class="btn teams" target="_blank" rel="noopener" href="${O.url(c.teams)}">🟣 Teams</a>` : ''}</div></div>`;
   }
   SAYFA.derslerim = () => {
     const cs = siniflar(), pr = program(), bg = gunOf(new Date()), yt = yarin(), yg = gunOf(yt);
@@ -190,7 +190,7 @@
   EK.derslerim = () => {
     $$('[data-pr]').forEach(s => s.onchange = () => { const pr = program(); if (s.value) pr[s.dataset.pr] = s.value; else delete pr[s.dataset.pr]; O.yaz('dersProgrami', pr); U.ciz(); });
     $$('[data-sube]').forEach(f => f.onsubmit = e => { e.preventDefault(); const c = sinifBul(f.dataset.sube), eskiSayfa = c.sayfa; ['kitap', 'sayfa', 'zoom', 'teams'].forEach(k => c[k] = f[k].value.trim()); c.mevcut = +f.mevcut.value || null;
-      c.ilerleme = { hi: +f.hi.value, d: +f.d.value, asama: 0 };
+      const eskiI = c.ilerleme; c.ilerleme = eskiI && eskiI.hi === +f.hi.value && eskiI.d === +f.d.value ? eskiI : { hi: +f.hi.value, d: +f.d.value, asama: 0 };
       const sd = c.sayfa && c.sayfa !== eskiSayfa ? O.sayfadanDers(c.sinif, c.sayfa) : null; if (sd) c.ilerleme = { hi: sd.hi, d: sd.d, asama: 0 }; sinifYaz(c); O.sunucuGetir({ islem: 'sinif-kaydet', anahtar: O.ayar('anahtar', ''), veri: JSON.stringify(c) }).catch(() => { }); f.querySelector('.ana').textContent = '✅ Kaydedildi'; setTimeout(U.ciz, 700); });
     const bs = $('[data-baski]'); if (bs) bs.onchange = () => O.ayarYaz('baski', bs.value);
     $$('[data-paket]').forEach(b => b.onclick = () => yazdirmaPaketi(sinifBul(b.dataset.paket)));
@@ -212,7 +212,8 @@
   function yayinla() { if (kanal && D) kanal.postMessage({ tip: 'durum', kod: D.c.kod, p: D.p, adim: D.adim, durum: D.durum, ozel: D.ozel }); }
   SAYFA.ders = (kod) => {
     const c = sinifBul(kod); if (!c) return '<div class="kart-kutu">Sınıf bulunamadı. <a href="#derslerim">Derslerim</a></div>';
-    const p = ilerleme(c); D = { c, p, ctx: dersKur(c, p), adim: p.durum === 'yarim' ? (p.asama || 0) : 0, durum: durumYeni(), ozel: {}, tek: !O.ayar('ikiEkran'), bas: Date.now() };
+    const p = ilerleme(c); if (!temaHaftasiMi(c.sinif, p.hi)) { D = null; return `<div class="kart-kutu"><h2>🎓 ${esc(c.ad)}: yılın bütün dersleri tamamlandı</h2><p>Programdaki son temanın son dersi işlendi. Bir dersi yeniden yapmak için <a href="#derslerim">Derslerim</a>'den haftayı ve dersi seçin.</p></div>`; }
+    D = { c, p, ctx: dersKur(c, p), adim: p.durum === 'yarim' ? (p.asama || 0) : 0, durum: durumYeni(), ozel: {}, tek: !O.ayar('ikiEkran'), bas: Date.now() };
     D.ctx.c = c; D.ctx.kod = c.kod;
     return '<div class="ders-kok" id="ders-kok"></div>';
   };
@@ -222,7 +223,7 @@
     kok.innerHTML = `<div class="ders-bar"><a class="btn" href="#derslerim">✕</a><b>${esc(D.c.ad)} · ${esc(ctx.un.ad)}</b><span class="soluk">${ctx.h.no}. hafta · ${ctx.d + 1}. ders · ${ctx.a.ikon} ${ctx.a.ad} · ${toplam} dk</span>
         <span class="ders-sure" data-sure></span>
         <button class="btn" data-ekran>${D.tek ? '🖥️ Öğrenci ekranını ayrı aç' : '🖥️ Öğrenci ekranı açık'}</button><button class="btn" data-notgiz>👩‍🏫 Notlar</button>
-        ${D.c.zoom ? `<a class="btn zoom" target="_blank" rel="noopener" href="${esc(D.c.zoom)}">🎥 Zoom</a>` : ''}${D.c.teams ? `<a class="btn teams" target="_blank" rel="noopener" href="${esc(D.c.teams)}">🟣 Teams</a>` : ''}</div>
+        ${D.c.zoom ? `<a class="btn zoom" target="_blank" rel="noopener" href="${O.url(D.c.zoom)}">🎥 Zoom</a>` : ''}${D.c.teams ? `<a class="btn teams" target="_blank" rel="noopener" href="${O.url(D.c.teams)}">🟣 Teams</a>` : ''}</div>
       <ol class="ders-adimlar">${ctx.asamalar.map((a, i) => { const x = D.ozel[i] === 'alt' && a.alternatif ? a.alternatif : a;
         return `<li class="${i === D.adim ? 'aktif' : i < D.adim ? 'bitti' : ''} ${D.ozel['atla' + i] ? 'atlandi' : ''}" data-git="${i}"><span>${x.ikon}</span><b>${esc(x.ad)}</b><small>${D.ozel['dk' + i] || x.dk} dk</small></li>`; }).join('')}</ol>
       <div class="ders-govde ${D.notGizli ? 'not-gizli' : ''}"><div class="ders-sahne" id="ders-sahne">${D.tek ? ogrenciHTML(st, ctx, D.durum) : `<div class="og-kitap"><span class="emo dev2">🖥️</span><h2>Öğrenci ekranında gösteriliyor</h2><p class="soluk">Akıllı tahtadaki pencere bu adımı gösteriyor.</p></div>`}</div>
@@ -311,7 +312,7 @@
     return `<div class="odev-form" data-odevform="${c ? c.kod : ''}" data-u="${u}">
       ${c ? '' : `<label>Sınıf <select data-osinif>${siniflar().map(x => `<option value="${x.kod}">${esc(x.ad)}</option>`).join('')}</select></label>`}
       <div class="cipler">${GOREVLER.map(([id, ad], j) => `<label class="cip"><input type="checkbox" value="${id}" ${j < 3 ? 'checked' : ''}> ${ad}</label>`).join('')}</div>
-      <label>Son gün <input type="date" data-oson value="${bitis.toISOString().slice(0, 10)}"></label><label>Not <input data-onot placeholder="ör. Kartları sesli tekrar et"></label>
+      <label>Son gün <input type="date" data-oson value="${bitis.getFullYear()}-${String(bitis.getMonth() + 1).padStart(2, '0')}-${String(bitis.getDate()).padStart(2, '0')}"></label><label>Not <input data-onot placeholder="ör. Kartları sesli tekrar et"></label>
       <button class="btn ana" data-odevyap>📌 Ödevi oluştur ve gönder</button><div data-odevsonuc></div></div>`;
   }
   function odevOlustur(kod, u, gorevler, son, not) {
@@ -364,7 +365,7 @@
     return `<div class="sayfa-bas"><div><h1>Online Ders · Zoom / Teams</h1><p class="soluk">${S}. sınıf · ${esc(un.ad)} · ekran paylaşımına uygun etkinlikler</p></div>
       <div class="sag"><a class="btn zoom" target="_blank" rel="noopener" href="https://zoom.us/start/videomeeting">🎥 Yeni Zoom toplantısı</a><a class="btn teams" target="_blank" rel="noopener" href="https://teams.microsoft.com/l/meeting/new">🟣 Yeni Teams toplantısı</a></div></div>
       <div class="unite-sec">${O.sinif(S).uniteler.map((m, i) => `<a class="cip ${i === u ? 'aktif' : ''}" href="#online/${i}">${i + 1}. ${esc(m.ad)}</a>`).join('')}</div>
-      ${cs.length ? `<div class="kart-kutu"><h2>🔗 Sınıflarımın toplantı linkleri</h2><div class="satir">${cs.map(c => `<span class="cip">${esc(c.ad)} ${c.zoom ? `<a target="_blank" rel="noopener" href="${esc(c.zoom)}">🎥 Zoom</a>` : ''} ${c.teams ? `<a target="_blank" rel="noopener" href="${esc(c.teams)}">🟣 Teams</a>` : ''}${!c.zoom && !c.teams ? '<a href="#derslerim">link ekle</a>' : ''}</span>`).join('')}</div></div>` : ''}
+      ${cs.length ? `<div class="kart-kutu"><h2>🔗 Sınıflarımın toplantı linkleri</h2><div class="satir">${cs.map(c => `<span class="cip">${esc(c.ad)} ${c.zoom ? `<a target="_blank" rel="noopener" href="${O.url(c.zoom)}">🎥 Zoom</a>` : ''} ${c.teams ? `<a target="_blank" rel="noopener" href="${O.url(c.teams)}">🟣 Teams</a>` : ''}${!c.zoom && !c.teams ? '<a href="#derslerim">link ekle</a>' : ''}</span>`).join('')}</div></div>` : ''}
       <div class="kart-kutu ince"><b>Paylaşım ipucu:</b> Zoom'da "Ekran Paylaş → bu pencere" ve <b>"Bilgisayar sesini paylaş"</b> kutusunu işaretleyin; Teams'te "İçerik paylaş → Pencere" ve <b>"Bilgisayar sesini dahil et"</b>i açın. Böylece kelimelerin ve diyalogların sesi öğrencilere gider.</div>
       <div class="online-izgara">${ONLINE.map(e => `<div class="kart-kutu online-k"><h3>${e.ikon} ${e.ad} ${rozet}</h3><p class="soluk">${e.amac}</p>
         <p><b>🎥 Zoom:</b> ${e.zoom}</p><p><b>🟣 Teams:</b> ${e.teams}</p>

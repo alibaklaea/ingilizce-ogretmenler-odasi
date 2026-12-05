@@ -112,7 +112,9 @@
   function temizle(html) {
     const d = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
     d.querySelectorAll('script,iframe,object,embed,link,meta,style,form,input,button').forEach(x => x.remove());
-    d.querySelectorAll('*').forEach(x => [...x.attributes].forEach(a => { if (/^on/i.test(a.name) || /javascript:/i.test(a.value) || a.name === 'contenteditable') x.removeAttribute(a.name); }));
+    d.querySelectorAll('*').forEach(x => [...x.attributes].forEach(a => { const v = a.value.replace(/[\u0000- ]|&#\d+;?|&#x[0-9a-f]+;?/gi, '');
+      const urlAlani = /^(href|src|xlink:href|action|formaction|srcset|poster|background)$/i.test(a.name);
+      if (/^on/i.test(a.name) || /(java|vb)script:/i.test(v) || a.name === 'contenteditable' || (urlAlani && v && !/^(https?:|mailto:|data:image\/(png|jpe?g|gif|webp);|#)/i.test(v))) x.removeAttribute(a.name); }));
     return d.body.firstChild.innerHTML;
   }
 

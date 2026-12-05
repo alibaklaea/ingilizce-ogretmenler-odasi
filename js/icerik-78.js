@@ -25,7 +25,7 @@ ICERIK[7] = [
         ['What did he win?', 'He won the Nobel Prize in Chemistry in 2015.', 'He won a scientist.', 'He won when.'],
         ['Wow! Why did he move to the USA?', 'He moved there to study and do research.', 'He moved to curly.', 'Because generous.']] },
   { // 4 Wild Animals
-    k: ['endangered|nesli tehlikede|⚠️', 'extinct|nesli tükenmiş|🦤', 'habitat|yaşam alanı|🌳', 'hunt|avlamak|🏹', 'protect|korumak|🛡️', 'should|-meli|☝️', 'shouldn\'t|-memeli|✋', 'wildlife|yaban hayatı|🦓', 'feed|beslemek|🍖', 'destroy|yok etmek|💥'],
+    k: ['endangered|nesli tehlikede|⚠️', 'extinct|nesli tükenmiş|🦤', 'habitat|yaşam alanı|🌳', 'hunt|avlamak|🏹', 'protect|korumak|🛡️', 'should|-meli (tavsiye)|☝️', 'shouldn\'t|-memeli|✋', 'wildlife|yaban hayatı|🦓', 'feed|beslemek|🍖', 'destroy|yok etmek|💥'],
     c: { k: 'We should / shouldn\'t ___ to protect wildlife.', o: ['We should protect their habitats.', 'People shouldn\'t hunt endangered animals.', 'Tigers usually hunt at night.', 'Which animals are extinct? Dinosaurs.', 'Where do pandas live? They live in China.'] },
     s: [['Did you know? The kiwi bird is endangered in New Zealand.', 'Oh no! Why is it endangered?', 'Oh yes, it was born in 1946.', 'It\'s once a week.'],
         ['Because people destroy their habitat. What should we do?', 'We should protect forests.', 'We should destroy more.', 'We should was born.'],
@@ -60,7 +60,7 @@ ICERIK[7] = [
         ['Where did you go yesterday?', 'I went to the library to study.', 'I went to dreams.', 'I go hospital went.'],
         ['Why do people go to the town hall?', 'To get information and help from the city.', 'To catch fish.', 'To be peaceful police.']] },
   { // 9 Environment
-    k: ['environment|çevre|🌍', 'recycle|geri dönüştürmek|♻️', 'waste|israf etmek, atık|🗑️', 'pollute|kirletmek|🏭', 'public transport|toplu taşıma|🚌', 'have to|zorunda olmak|❗', 'must|-meli (zorunluluk)|‼️', 'turn off|kapatmak|🔌', 'save energy|enerji tasarrufu|💡', 'plant trees|ağaç dikmek|🌳'],
+    k: ['environment|çevre|🌍', 'recycle|geri dönüştürmek|♻️', 'waste|israf etmek, atık|🗑️', 'pollute|kirletmek|🏭', 'public transport|toplu taşıma|🚌', 'have to|zorunda olmak|❗', 'must|-mek zorunda (kural)|‼️', 'turn off|kapatmak|🔌', 'save energy|enerji tasarrufu|💡', 'plant trees|ağaç dikmek|🌳'],
     c: { k: 'We have to / must ___ for the environment.', o: ['We must stop polluting the rivers.', 'We have to use public transport.', 'Turn off the lights to save energy.', 'First, get the seeds. Then, plant them.', 'We shouldn\'t waste water.'] },
     s: [['What should we do for our environment?', 'We have to recycle paper and plastic.', 'We have to waste more.', 'We went to the bank.'],
         ['Do you save energy at home?', 'Yes, I always turn off the lights.', 'Yes, I pollute the lights.', 'No, I\'m a post office.'],
@@ -133,7 +133,7 @@ ICERIK[8] = [
         ['I don\'t have to do the laundry. My dad does it.', 'Lucky you! I have to fold the clothes.', 'Lucky you! I vacuum the trip.', 'Have you ever chore?'],
         ['Whose turn is it to take out the rubbish?', 'It\'s my turn today.', 'It\'s my sightseeing.', 'It\'s ancient.']] },
   { // 9 Science
-    k: ['experiment|deney|🧪', 'invention|icat|💡', 'research|araştırma|🔍', 'discover|keşfetmek|🔭', 'scientist|bilim insanı|👨‍🔬', 'nowadays|bugünlerde|📅', 'currently|şu sıralar|⏱️', 'is invented|icat edildi (edilgen)|🛠️', 'laboratory|laboratuvar|🏫', 'project|proje|📁'],
+    k: ['experiment|deney|🧪', 'invention|icat|💡', 'research|araştırma|🔍', 'discover|keşfetmek|🔭', 'scientist|bilim insanı|👨‍🔬', 'nowadays|bugünlerde|📅', 'currently|şu sıralar|⏱️', 'was invented|icat edildi|🛠️', 'laboratory|laboratuvar|🏫', 'project|proje|📁'],
     c: { k: 'They are ___ing nowadays.', o: ['My brother is preparing a science project nowadays.', 'They are doing some research in the library.', 'The telephone was invented by Bell.', 'Scientists discovered penicillin in 1928.', 'What are you reading these days?'] },
     s: [['What are you doing these days?', 'I\'m preparing a science project for TEKNOFEST.', 'I\'m vacuuming the Moon.', 'I have to souvenir.'],
         ['Cool! What is your project about?', 'It\'s a smart bin that sorts rubbish.', 'It\'s about doing the dishes on Mars.', 'It\'s incredible abroad.'],
@@ -141,7 +141,7 @@ ICERIK[8] = [
         ['Which invention is the most important?', 'I think the internet is the most important.', 'I think a set table.', 'Nowadays chore.']] },
   { // 10 Natural Forces
     k: ['earthquake|deprem|🌋', 'flood|sel|🌊', 'drought|kuraklık|🏜️', 'storm|fırtına|⛈️', 'disaster|felaket|⚠️', 'global warming|küresel ısınma|🌡️', 'prepare|hazırlanmak|🎒', 'emergency kit|acil durum çantası|🧰', 'will|-ecek|🔮', 'so|bu yüzden|➡️'],
-    c: { k: 'I think there will be ___ because ___. So we should ___.', o: ['I think we will have water shortage in the future.', 'We waste too much water, so we should save it.', 'There will be serious droughts because of global warming.', 'We should prepare an emergency kit.', 'Stay calm during an earthquake.'] },
+    c: { k: 'I think there will be ___ because ___. So we should ___.', o: ['I think there will be a water shortage in the future.', 'We waste too much water, so we should save it.', 'There will be serious droughts because of global warming.', 'We should prepare an emergency kit.', 'Stay calm during an earthquake.'] },
     s: [['Are there earthquakes in Türkiye?', 'Yes, there are. We must be prepared.', 'Yes, there are inventions.', 'No, it\'s my turn.'],
         ['What do you have in your emergency kit?', 'Water, a torch, a whistle and some food.', 'A laboratory and a chore.', 'A research of storm.'],
         ['What will happen because of global warming?', 'I think there will be more droughts and floods.', 'I think the dishes will flood.', 'There will be a project.'],
