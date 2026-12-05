@@ -511,3 +511,26 @@ body.baski-sb #baski .ogretmen .cvp, body.baski-sb #baski .ogretmen .dogru::afte
 .ey-bas-metin { font-size: 12pt; line-height: 1.9; } .ey-bas-metin .ey-no { border: 0; background: none; } .ey-bas-resim img { width: 100%; max-height: 255mm; object-fit: contain; }
 @media print { .ey-s, .ey-x, .ey-d { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .ey-ortu { position: absolute; left: 0; right: 0; top: 0; background: rgba(15,23,42,.78); color: #fff; font-size: 12px; display: grid; place-items: center; pointer-events: none; } .ey-bant input { width: 90px; }
+
+/* ---------- Veli bilgilendirme ---------- */
+.vl-serit { bottom: 76px; background: #128c4a; }
+.vl-gun { margin: 18px 0 8px; }
+.vl-kart.gitti { border-left: 5px solid #25a35a; }
+.vl-bas { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.vl-bas h2 { margin: 0; }
+.vl-gitti { background: #e3f6ea; color: #136c37; padding: 4px 10px; border-radius: 99px; font-size: .85rem; font-weight: 600; }
+.vl-bekle { background: #fff4d6; color: #8a5a00; padding: 4px 10px; border-radius: 99px; font-size: .85rem; font-weight: 600; }
+.vl-sec { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+.vl-odev { flex: 1 1 240px; min-width: 200px; padding: 6px 10px; border: 1px solid #ccd; border-radius: 8px; }
+.vl-metin { width: 100%; box-sizing: border-box; font: 15px/1.5 system-ui, sans-serif; padding: 12px; border-radius: 10px; border: 1px solid #ccd; background: #f7fbf8; resize: vertical; }
+.vl-arac { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+.vl-say { margin-left: auto; font-size: .85rem; }
+.vl-onay { display: flex; gap: 8px; align-items: center; padding: 10px 12px; background: #fff8e6; border-radius: 10px; cursor: pointer; }
+.vl-onay input { width: 20px; height: 20px; }
+.vl-gonder { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.vl-gonder .btn:disabled { opacity: .45; cursor: not-allowed; }
+.vl-gonder select { padding: 8px; border-radius: 8px; }
+.vl-rehber { margin-top: 12px; }
+.vl-rehber label { display: block; margin-top: 8px; }
+.vl-rehber input, .vl-rehber textarea { width: 100%; box-sizing: border-box; }
+.vl-gecmis pre { white-space: pre-wrap; font-size: .85rem; background: #f6f6f8; padding: 8px; border-radius: 8px; }

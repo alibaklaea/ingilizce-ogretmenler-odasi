@@ -137,3 +137,11 @@ Sıradaki (rapor 10. bölüm): 3. sınıf pilot tema için ders kitabı sayfa e�
 - **Sınav Merkezi**: C1, C2, TOEFL (2026), TOEIC, PTE, SAT, hazırlık atlama, IB akademik İngilizce modülü; strateji kartları; LGS tarzı 10 soruluk deneme (`lgs`, optik + anahtar); AWL alt liste 1 (`awl`); a/an ve çoğul düzeltmesi.
 - **js/elyazi.js** `#elyazi`: öğrenci kâğıdı fotoğrafı → görsel yapay zekâ (YZ.cagir artık `{metin, resimler, sistem}` alır; Claude/OpenAI/Gemini) → hatalarıyla aynen metin; `{{tahmin|alt}}`, `[[?]]` okunamadı, `~~çizili~~`, `[y=NN]` satır konumu (piksel gelirse yüzdeye çevrilir). Öğretmen kelimeye dokunup düzeltir (Enter = onay), satır no → fotoğrafta satır, kırmızı kalem, ad şeridi karartma (%), kontrast, yazdır, kaydet (IndexedDB `ing-elyazi`), dil geri bildirimi. Gerçek Gemini ile örnek kâğıtta denendi (araclar/ornek/ogrenci-kagidi.png): lite model belirsizliği işaretlemiyor, gemini-3.5-flash işaretliyor.
 - Testler: `test-tamamla.js` (33), `test-elyazi.js` (19).
+
+## Veli bilgilendirme (#veli, js/veli.js) — 5 Ara 2026
+- Her akşam (varsayılan 20:00, Pzt-Cum; ayarlanabilir) hatırlatma: .ics takvim (uygulama kapalıyken de) + uygulama açıkken Notification ve alt şerit.
+- Günün grupları: sınıflar (Dersi Başlat kaydı `c.gecmis`, yoksa ders programına göre planlanan ders) + özel ders (portfoy `dersler` o gün).
+- Mesaj kendiliğinden: konu, yeni kelimeler (en + tr), kalıp, derste yapılanlar, ödev + telefonda açılan link, evde öneri, imza. Seçenekler: kelime/ödev/öneri/ders notu (sınıfta not kapalı: ad içerebilir).
+- "Metni okudum, onaylıyorum" olmadan gönderilmez; metin değişince onay düşer. Sesli dinle (tr-TR), yapay zekâ ile düzelt (ad + link maskeli).
+- WhatsApp: gruba wa.me/?text= (grup seçilir; WhatsApp otomatik grup gönderimine izin vermez), kişiye wa.me/90…; numaralar ing.veliRehber (cihazda).
+- Kayıt: ing.veliGonderilen, ing.veliTaslak, ing.veliBildirim. Test: araclar/test-veli.js (19).
